@@ -261,7 +261,7 @@ h2 {
 .hero-mark {
   position: relative;
   width: min(420px, 78vw);
-  margin: 0.1rem auto 0.75rem;
+  margin: 0.1rem auto 2.5rem;
 }
 .hero-row {
   position: relative;
@@ -271,7 +271,8 @@ h2 {
   gap: 2.4rem;
   width: min(1080px, 100%);
 }
-.hero-copy { position: relative; top: -79px; text-align: left; padding-bottom: 0.6rem; }
+.hero-copy { position: relative; text-align: center; padding-bottom: 0.6rem; }
+.hero-copy h1 { margin-inline: auto; }
 .hero-place {
   margin: 0.55rem 0 0;
   color: var(--dim);
@@ -294,39 +295,11 @@ h2 {
 .text-link::after { content: "→"; }
 .text-link:hover { color: var(--ink); }
 
-.hero-owner {
-  position: relative;
-  top: -56px;
-  left: -8px;
-  margin: 0;
-  flex: none;
-  width: 289px;
-}
-.hero-owner img {
-  position: relative;
-  z-index: 1;
-  width: 289px;
-  max-width: 100%;
-  height: auto;
-}
-.hero-owner figcaption {
-  position: relative;
-  z-index: 1;
-  margin-top: 0.15rem;
-  color: var(--gold);
-  font-size: 0.66rem;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  text-align: center;
-}
-
 .hero-mark,
-.hero-copy,
-.hero-owner {
+.hero-copy {
   animation: rise 1.15s ease both;
 }
 .hero-copy { animation-delay: 0.12s; }
-.hero-owner { animation-delay: 0.24s; }
 @keyframes rise {
   from { opacity: 0; transform: translateY(14px); }
   to { opacity: 1; transform: none; }
@@ -819,16 +792,10 @@ body.nav-open { overflow: hidden; }
   }
 }
 
-@media (min-width: 801px) {
-  #services { margin-top: -50px; }
-}
-
 @media (max-width: 800px) {
   .hero-row { flex-direction: column; align-items: center; gap: 1.4rem; }
   .hero-copy { top: -2px; text-align: center; padding-bottom: 0; }
-  .hero-owner { top: -28px; left: 0; }
   h1 { margin-inline: auto; }
-  .hero-owner, .hero-owner img { width: min(238px, 61vw); }
   .services-grid { margin-top: 0.9rem; }
   .mosaic {
     grid-template-columns: 1fr;
@@ -889,7 +856,6 @@ body.nav-open { overflow: hidden; }
   html { scroll-behavior: auto; }
   .hero-mark,
   .hero-copy,
-  .hero-owner,
   .js .reveal {
     animation: none;
     opacity: 1;
