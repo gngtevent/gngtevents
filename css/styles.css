@@ -1004,3 +1004,58 @@ body.nav-open { overflow: hidden; }
   .client.is-gold { min-height:110px; }
 }
 @media(prefers-reduced-motion:reduce){ .moment img{transition:none;} }
+
+/* Refined brand identity — no spotlight behind the mark. */
+.hero { background: #050505; min-height:min(720px,94svh); padding-top:clamp(7rem,13vh,9rem); padding-bottom:clamp(3.5rem,8vh,6rem); }
+.hero::before { content:none; }
+.hero-mark { width:min(440px,78vw); margin-bottom:clamp(2.6rem,4vw,3.75rem); }
+.hero-copy h1 { font-style:normal; font-weight:500; line-height:1.09; letter-spacing:-.023em; font-size:clamp(2.5rem,4.4vw,3.85rem); max-width:19em; text-wrap:balance; }
+h1,h2,h3,.about-lead,.moments-heading h3,.moment figcaption { font-family:var(--serif); font-weight:500; }
+.section h2 { letter-spacing:-.022em; line-height:1.1; text-wrap:balance; }
+.service h3,.insights-grid h3 { letter-spacing:-.015em; line-height:1.14; }
+.eyebrow,.site-nav a,.hero-place,.btn,.moment figcaption span,.contact-list span:first-child { font-family:var(--sans); font-weight:500; letter-spacing:.15em; }
+.hero-place { font-size:.75rem; color:var(--gold-bright); margin-top:1.4rem; }
+.deck,.service p,.insights-grid p,.moments-heading p,.contact-list a { font-family:var(--sans); font-weight:400; }
+.section .deck { line-height:1.7; }
+
+/* The logos form two continuously moving strips, not individual boxed cards. */
+#clients { overflow:hidden; }
+.clients.has-reels { width: 100%; margin-top:2.6rem; }
+.partner-reels { display:grid; gap:0; border-block:1px solid var(--line); }
+.partner-row { position:relative; overflow:hidden; width:100%; mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent); }
+.partner-row + .partner-row { border-top:1px solid var(--line); }
+.partner-track { display:flex; width:max-content; animation:partner-scroll 60s linear infinite; will-change:transform; }
+.partner-row-2 .partner-track { animation-duration:55s; animation-delay:-13s; }
+.partner-group { display:flex; flex:none; align-items:center; margin:0; padding:0; list-style:none; }
+.partner-group .client,.partner-group .client.is-gold { display:flex; flex:0 0 200px; width:200px; min-height:118px; padding:1.3rem 1rem; border:0; background:transparent; }
+.partner-group .client-logo { width:100%; height:54px; }
+.partner-group .client img { max-width:142px; max-height:54px; object-fit:contain; }
+.partner-group .client.is-gold img { max-width:164px; }
+.partner-reels:hover .partner-track,.partner-reels:focus-within .partner-track,.partner-reels.is-paused .partner-track { animation-play-state:paused; }
+@keyframes partner-scroll { from {transform:translate3d(0,0,0);} to {transform:translate3d(-50%,0,0);} }
+.partner-controls { display:flex; justify-content:center; margin-top:1rem; }
+.partner-pause { background:transparent; color:var(--dim); border:0; padding:.45rem .7rem; font:400 .75rem var(--sans); cursor:pointer; }
+.partner-pause:hover,.partner-pause:focus-visible { color:var(--gold-bright); text-decoration:underline; }
+
+/* A discreet application link rather than a promotional talent feature. */
+#talent.section { padding:clamp(1.65rem,3vw,2.5rem) 0; background:#080807; }
+.talent-compact { display:flex; align-items:center; justify-content:space-between; gap:1.5rem; }
+#talent .talent-compact h2 { margin:0; font-size:clamp(1.4rem,2.3vw,1.95rem); line-height:1.15; color:var(--gold-bright); }
+.talent-compact p { margin:.4rem 0 0; font-size:.9rem; color:var(--dim); }
+.talent-apply { font-size:.67rem; padding:.6rem 1rem; flex:none; margin:0; }
+.talent-apply span { font-size:1rem; margin-left:.45rem; }
+@media(max-width:650px) {
+  .hero { min-height:min(640px,92svh); padding-top:6.4rem; padding-bottom:3rem; }
+  .hero-mark { width:min(340px,78vw); margin-bottom:2.6rem; }
+  .hero-copy h1 { font-size:clamp(2.1rem,8.5vw,3.1rem); }
+  .partner-group .client,.partner-group .client.is-gold { width:155px; flex-basis:155px; min-height:98px; padding:.85rem .75rem; }
+  .partner-group .client-logo {height:45px;}
+  .partner-group .client img { max-width:110px; max-height:45px; }
+  .partner-group .client.is-gold img {max-width:125px;}
+  .partner-track { animation-duration:48s; }
+  .partner-row-2 .partner-track { animation-duration:44s; }
+  .talent-compact { align-items:flex-start; gap:.8rem; }
+  .talent-compact p {font-size:.83rem;}
+  .talent-apply {padding:.5rem .7rem; font-size:.62rem;}
+}
+@media(prefers-reduced-motion:reduce) { .partner-track { animation:none; } }

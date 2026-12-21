@@ -99,6 +99,54 @@
     });
   }
 
+  // Two seamless, right-to-left partner reels. Retain the original list for
+  // users who prefer reduced motion or browse without JavaScript.
+  var clients = document.querySelector(".clients");
+  var originalList = clients && clients.querySelector(".client-list");
+  if (originalList && !reduced) {
+    var logos = Array.from(originalList.children);
+    var fragment = document.createDocumentFragment();
+    var reel = document.createElement("div");
+    reel.className = "partner-reels";
+    reel.setAttribute("aria-label", "Our partner brands");
+    [logos.slice(0, 12), logos.slice(12)].forEach(function (group, index) {
+      var row = document.createElement("div");
+      row.className = "partner-row partner-row-" + (index + 1);
+      var track = document.createElement("div");
+      track.className = "partner-track";
+      var list = document.createElement("ul");
+      list.className = "partner-group";
+      group.forEach(function (logo) {
+        var img = logo.querySelector("img");
+        if (img) img.loading = "eager";
+        list.appendChild(logo);
+      });
+      var duplicate = list.cloneNode(true);
+      duplicate.setAttribute("aria-hidden", "true");
+      track.appendChild(list);
+      track.appendChild(duplicate);
+      row.appendChild(track);
+      reel.appendChild(row);
+    });
+    fragment.appendChild(reel);
+    var controls = document.createElement("div");
+    controls.className = "partner-controls";
+    var pause = document.createElement("button");
+    pause.type = "button";
+    pause.className = "partner-pause";
+    pause.setAttribute("aria-pressed", "false");
+    pause.textContent = "Pause animation";
+    pause.addEventListener("click", function () {
+      var paused = reel.classList.toggle("is-paused");
+      pause.setAttribute("aria-pressed", String(paused));
+      pause.textContent = paused ? "Resume animation" : "Pause animation";
+    });
+    controls.appendChild(pause);
+    fragment.appendChild(controls);
+    clients.replaceChildren(fragment);
+    clients.classList.add("has-reels");
+  }
+
   var revealNodes = document.querySelectorAll(".reveal");
   if (!reduced && "IntersectionObserver" in window) {
     var revealObserver = new IntersectionObserver(function (entries) {
