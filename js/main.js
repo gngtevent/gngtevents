@@ -5,8 +5,31 @@
   var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var smallScreen = window.matchMedia("(max-width: 820px)");
 
+  var heroLogo = document.querySelector(".hero-mark");
+  var brand = document.querySelector(".site-header .brand");
+  var dockLogo = brand && brand.querySelector("img");
+
+  // The header image is the sole visible logo. Its hero placeholder reserves
+  // the original layout, and the same image moves to its final navigation slot.
+  function updateBrand() {
+    if (!heroLogo || !brand || !dockLogo) return;
+    document.documentElement.classList.add("logo-motion");
+    var source = heroLogo.getBoundingClientRect();
+    var dest = brand.getBoundingClientRect();
+    if (!dest.width || !source.width) return;
+    var progress = Math.max(0, Math.min(1, window.scrollY / 235));
+    if (document.body.classList.contains("nav-open")) progress = 1;
+    if (reduced) progress = progress > 0.5 ? 1 : 0;
+    var eased = progress * progress * (3 - 2 * progress);
+    var scale = 1 + (source.width / dest.width - 1) * (1 - eased);
+    var left = (source.left - dest.left) * (1 - eased);
+    var top = (source.top - dest.top) * (1 - eased);
+    dockLogo.style.transform = "translate3d(" + left + "px," + top + "px,0) scale(" + scale + ")";
+  }
+
   function onScroll() {
     if (header) header.classList.toggle("is-scrolled", window.scrollY > 8);
+    updateBrand();
   }
 
   function closeNav() {
@@ -15,6 +38,7 @@
     toggle.setAttribute("aria-expanded", "false");
     toggle.textContent = "Menu";
     document.body.classList.remove("nav-open");
+    updateBrand();
   }
 
   if (toggle && nav) {
@@ -24,6 +48,7 @@
       toggle.setAttribute("aria-expanded", open ? "true" : "false");
       toggle.textContent = open ? "Close" : "Menu";
       document.body.classList.toggle("nav-open", open);
+      updateBrand();
     });
     nav.addEventListener("click", function (event) {
       if (event.target.closest("a")) closeNav();
@@ -75,6 +100,9 @@
       scrollTicking = false;
     });
   }, { passive: true });
+  window.addEventListener("resize", updateBrand, { passive: true });
+  window.addEventListener("pageshow", updateBrand);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(updateBrand);
   onScroll();
   parallax();
 
