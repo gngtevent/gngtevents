@@ -61,6 +61,44 @@
     });
   }
 
+  // Keep native section-link destinations for accessibility and no-JS fallback,
+  // but scroll in place without adding a visible hash to the address bar.
+  function sectionTarget(hash) {
+    if (!hash || hash.charAt(0) !== "#" || hash.length < 2) return null;
+    try { return document.getElementById(decodeURIComponent(hash.slice(1))); }
+    catch (error) { return null; }
+  }
+
+  function clearSectionHash() {
+    if (window.location.hash) {
+      window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
+    }
+  }
+
+  document.addEventListener("click", function (event) {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    var link = event.target.closest("a[href^='#']");
+    if (!link || link.hasAttribute("download") || (link.target && link.target !== "_self")) return;
+    var target = sectionTarget(link.getAttribute("href"));
+    if (!target) return;
+    event.preventDefault();
+    closeNav();
+    clearSectionHash();
+    if (!target.hasAttribute("tabindex")) target.setAttribute("tabindex", "-1");
+    target.focus({ preventScroll: true });
+    target.scrollIntoView({ behavior: reduced ? "instant" : "smooth", block: "start" });
+  });
+
+  // Existing bookmarks such as /#work still open the right section, then
+  // normalize to the clean homepage URL without losing the visitor's position.
+  var initialTarget = sectionTarget(window.location.hash);
+  if (initialTarget) {
+    clearSectionHash();
+    window.requestAnimationFrame(function () {
+      initialTarget.scrollIntoView({ behavior: "instant", block: "start" });
+    });
+  }
+
   var revealNodes = document.querySelectorAll(".reveal");
   if (!reduced && "IntersectionObserver" in window) {
     var revealObserver = new IntersectionObserver(function (entries) {
