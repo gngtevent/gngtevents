@@ -129,20 +129,6 @@
       reel.appendChild(row);
     });
     fragment.appendChild(reel);
-    var controls = document.createElement("div");
-    controls.className = "partner-controls";
-    var pause = document.createElement("button");
-    pause.type = "button";
-    pause.className = "partner-pause";
-    pause.setAttribute("aria-pressed", "false");
-    pause.textContent = "Pause animation";
-    pause.addEventListener("click", function () {
-      var paused = reel.classList.toggle("is-paused");
-      pause.setAttribute("aria-pressed", String(paused));
-      pause.textContent = paused ? "Resume animation" : "Pause animation";
-    });
-    controls.appendChild(pause);
-    fragment.appendChild(controls);
     clients.replaceChildren(fragment);
     clients.classList.add("has-reels");
   }
