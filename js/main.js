@@ -9,22 +9,44 @@
   var brand = document.querySelector(".site-header .brand");
   var dockLogo = brand && brand.querySelector("img");
 
-  // The header image is the sole visible logo. Its hero placeholder reserves
-  // the original layout, and the same image moves to its final navigation slot.
-  function updateBrand() {
+  // Render the SVG at hero size, scaling it down instead of enlarging a
+  // navigation-sized bitmap. Cache layout measurements outside scroll events.
+  var brandGeometry = null;
+  var docked = null;
+  function measureBrand() {
     if (!heroLogo || !brand || !dockLogo) return;
     document.documentElement.classList.add("logo-motion");
     var source = heroLogo.getBoundingClientRect();
     var dest = brand.getBoundingClientRect();
     if (!dest.width || !source.width) return;
-    var progress = Math.max(0, Math.min(1, window.scrollY / 235));
+    brandGeometry = {
+      width: source.width,
+      left: source.left - dest.left,
+      top: source.top + window.scrollY - dest.top,
+      scale: dest.width / source.width,
+      distance: window.matchMedia("(max-width: 800px)").matches ? 155 : 205
+    };
+    dockLogo.style.setProperty("--hero-logo-width", source.width + "px");
+    docked = null;
+    updateBrand();
+  }
+  function updateBrand() {
+    if (!brandGeometry) return;
+    var g = brandGeometry;
+    var scroll = Math.max(0, window.scrollY);
+    var progress = Math.min(1, scroll / g.distance);
     if (document.body.classList.contains("nav-open")) progress = 1;
-    if (reduced) progress = progress > 0.5 ? 1 : 0;
+    if (reduced) progress = progress > .5 ? 1 : 0;
+    if (progress === 1 && docked === true) return;
     var eased = progress * progress * (3 - 2 * progress);
-    var scale = 1 + (source.width / dest.width - 1) * (1 - eased);
-    var left = (source.left - dest.left) * (1 - eased);
-    var top = (source.top - dest.top) * (1 - eased);
-    dockLogo.style.transform = "translate3d(" + left + "px," + top + "px,0) scale(" + scale + ")";
+    var remaining = 1 - eased;
+    // The initial scrolling motion follows the page; the easing then settles
+    // the logo in the fixed header without repeated layout or blur filters.
+    var x = g.left * remaining;
+    var y = (g.top - Math.min(scroll,g.distance) * .35) * remaining;
+    var scale = g.scale + (1 - g.scale) * remaining;
+    dockLogo.style.transform = "translate3d(" + x.toFixed(3) + "px," + y.toFixed(3) + "px,0) scale(" + scale.toFixed(5) + ")";
+    docked = progress === 1;
   }
 
   function onScroll() {
@@ -172,9 +194,10 @@
       scrollTicking = false;
     });
   }, { passive: true });
-  window.addEventListener("resize", updateBrand, { passive: true });
-  window.addEventListener("pageshow", updateBrand);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(updateBrand);
+  window.addEventListener("resize", function () { window.requestAnimationFrame(measureBrand); }, { passive: true });
+  window.addEventListener("pageshow", measureBrand);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(measureBrand);
+  measureBrand();
   onScroll();
   parallax();
 
