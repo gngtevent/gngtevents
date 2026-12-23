@@ -24,7 +24,7 @@
   <link rel="preload" href="assets/fonts/cormorant-garamond-500-italic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/outfit-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/brand/wordmark-vector.svg" as="image">
-  <link rel="stylesheet" href="css/styles.css?v=20261223-editorial">
+  <link rel="stylesheet" href="css/styles.css?v=20261223-motion">
   <script>document.documentElement.classList.add("js");</script>
   <script type="application/ld+json">
   {
@@ -113,29 +113,27 @@
     </section>
 
     <section class="section work" id="work">
-      <div class="wrap">
+      <div class="wrap reel-section">
         <p class="eyebrow">Selected work</p>
         <h2>Experiences brought to life.</h2>
-        <p class="deck">From automotive launches and track experiences to private luxury activations, explore a selection of our work.</p>
-      </div>
-      <div class="wrap portfolio-grid">
-        <figure class="portfolio-card"><div class="portfolio-photo"><img src="assets/selected/event-moments/icons-of-porsche.webp" alt="Orange-accented Porsche event pavilion with guests" width="1125" height="1124" loading="lazy" style="object-position:50% 45%"></div><figcaption><span>Automotive experience</span><strong>Icons of Porsche</strong></figcaption></figure>
-        <figure class="portfolio-card"><div class="portfolio-photo"><img src="assets/selected/event-08-mclaren-artura-launch-hostess.jpg" alt="GNGT hostess beside the McLaren Artura at its launch" width="1440" height="1800" loading="lazy" style="object-position:50% 36%"></div><figcaption><span>Product launch</span><strong>McLaren Artura</strong></figcaption></figure>
-        <figure class="portfolio-card"><div class="portfolio-photo"><img src="assets/selected/event-moments/mercedes-amg.jpg" alt="Mercedes-AMG at the Yas Marina Circuit pit lane" width="640" height="1136" loading="lazy" style="object-position:50% 56%"></div><figcaption><span>Track experience</span><strong>Mercedes-AMG</strong></figcaption></figure>
-        <figure class="portfolio-card"><div class="portfolio-photo"><img src="assets/selected/event-moments/rolls-royce-ghost.jpg" alt="Rolls-Royce Ghost unveiled at a luxury event" width="640" height="362" loading="lazy" style="object-position:32% 50%"></div><figcaption><span>Luxury unveiling</span><strong>Rolls-Royce Ghost</strong></figcaption></figure>
-        <figure class="portfolio-card"><div class="portfolio-photo"><img src="assets/selected/toyota-gr-trackday-banner.jpg" alt="GNGT team member beside the Toyota GR Track Day welcome sign" width="2281" height="532" loading="lazy" style="object-position:100% 50%"></div><figcaption><span>Event hospitality</span><strong>Toyota GR Track Day</strong></figcaption></figure>
-      </div>
-      <div class="wrap moments">
-        <div class="moments-heading"><h3>Beyond the expected.</h3><p>Wellness, fashion, hospitality and brand experiences.</p></div>
-        <div class="moments-grid editorial-moments">
-          <figure class="portfolio-card"><div class="portfolio-photo"><img src="assets/selected/event-moments/elie-saab-messika.webp" alt="Elie Saab and Messika luxury fashion event entrance" width="720" height="1280" loading="lazy" style="object-position:50% 47%"></div><figcaption><span>Fashion &amp; luxury</span><strong>Elie Saab × Messika</strong></figcaption></figure>
-          <figure class="portfolio-card"><div class="portfolio-photo"><img src="assets/selected/event-moments/mini-jcw.webp" alt="MINI John Cooper Works event team member taking an instant photograph" width="720" height="1280" loading="lazy" style="object-position:50% 43%"></div><figcaption><span>Brand activation</span><strong>MINI John Cooper Works</strong></figcaption></figure>
-          <figure class="portfolio-card"><div class="portfolio-photo"><img src="assets/selected/event-moments/nissan-z.webp" alt="Nissan Z at a track experience" width="720" height="1280" loading="lazy" style="object-position:50% 61%"></div><figcaption><span>Automotive</span><strong>Nissan Z</strong></figcaption></figure>
-          <figure class="portfolio-card"><div class="portfolio-photo"><img src="assets/selected/event-moments/porsche-pilates.webp" alt="Pink Pilates mats and illuminated Porsche event signage at Yas Marina Circuit" width="720" height="1280" loading="lazy" style="object-position:50% 67%"></div><figcaption><span>Wellness experience</span><strong>Porsche &amp; Pilates</strong></figcaption></figure>
-          <figure class="portfolio-card"><div class="portfolio-photo"><img src="assets/selected/event-moments/casa-technogym.webp" alt="Private villa pool and loungers at Casa Technogym" width="1189" height="1189" loading="lazy" style="object-position:50% 65%"></div><figcaption><span>Private experience</span><strong>Casa Technogym</strong></figcaption></figure>
-
+        <div class="reel-grid">
+          <figure class="reel-card reel-card-wide">
+            <div class="reel-window">
+              <video class="scroll-film" muted playsinline loop preload="none" poster="assets/portfolio/scroll-photo-poster.webp" data-src="assets/portfolio/scroll-photo.mp4" aria-label="A moving portfolio of GNGT event photography"></video>
+            </div>
+            <figcaption class="reel-caption">Our work in pictures</figcaption>
+          </figure>
+          <figure class="reel-card reel-card-portrait">
+            <div class="reel-window">
+              <video class="scroll-film" muted playsinline loop preload="none" poster="assets/portfolio/scroll-event-poster.webp" data-src="assets/portfolio/scroll-event.mp4" aria-label="Highlights from GNGT events"></video>
+            </div>
+            <figcaption class="reel-caption">Our events in motion</figcaption>
+          </figure>
         </div>
-        <a class="text-link portfolio-social" href="https://www.instagram.com/gngt.events/" target="_blank" rel="noopener noreferrer">Discover more on Instagram</a>
+        <div class="reel-actions">
+          <a class="text-link portfolio-social" href="https://www.instagram.com/gngt.events/" target="_blank" rel="noopener noreferrer">Discover more on Instagram</a>
+          <button type="button" class="reel-motion-toggle" aria-label="Pause portfolio motion" hidden><span aria-hidden="true">Ⅱ</span> Pause motion</button>
+        </div>
       </div>
     </section>
 
@@ -241,6 +239,6 @@
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.05 4.91A9.82 9.82 0 0 0 12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.91-7.02zm-7.01 15.24h-.01a8.2 8.2 0 0 1-4.18-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.23 8.24-8.23 2.2 0 4.27.86 5.82 2.42a8.18 8.18 0 0 1 2.41 5.83c0 4.54-3.7 8.22-8.23 8.22zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.12-.17.25-.64.81-.78.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-2-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.51.11-.11.25-.29.37-.43.12-.14.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.4-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.23.25-.87.85-.87 2.07 0 1.22.89 2.4 1.01 2.56.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.14-1.18-.06-.11-.23-.17-.48-.29z"/></svg>
   </a>
 
-  <script src="js/main.js?v=20261223-editorial" defer></script>
+  <script src="js/main.js?v=20261223-motion" defer></script>
 </body>
 </html>

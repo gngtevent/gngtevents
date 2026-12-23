@@ -435,3 +435,76 @@
 
   mountBackground();
 })();
+
+(function () {
+  var section = document.querySelector(".reel-section");
+  if (!section) return;
+  var films = Array.from(section.querySelectorAll(".scroll-film"));
+  var toggle = section.querySelector(".reel-motion-toggle");
+  var motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  var dataSaver = navigator.connection && navigator.connection.saveData;
+  var stopped = motion.matches || !!dataSaver;
+  var visible = new Set();
+  var nearby = new Set();
+  var manuallyChanged = false;
+  function load(film) {
+    if (film.getAttribute("src")) return;
+    film.muted = true;
+    film.defaultMuted = true;
+    film.src = film.dataset.src;
+    film.preload = "auto";
+    film.load();
+  }
+  function update() {
+    films.forEach(function (film) {
+      if (!stopped && !document.hidden && nearby.has(film)) load(film);
+      if (!stopped && !document.hidden && visible.has(film)) {
+        load(film);
+        if (film.paused) {
+          var promise = film.play();
+          if (promise && promise.catch) promise.catch(function () {});
+        }
+      } else {
+        film.pause();
+      }
+    });
+    toggle.innerHTML = stopped ? '<span aria-hidden="true">▶</span> Resume motion' : '<span aria-hidden="true">Ⅱ</span> Pause motion';
+    toggle.setAttribute("aria-label", stopped ? "Resume portfolio motion" : "Pause portfolio motion");
+  }
+  toggle.hidden = false;
+  toggle.addEventListener("click", function () {
+    stopped = !stopped; manuallyChanged = true; update();
+  });
+  if ("IntersectionObserver" in window) {
+    var prefetch = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) nearby.add(entry.target);
+        else nearby.delete(entry.target);
+      });
+      update();
+    }, {rootMargin:"450px 0px", threshold:0});
+    var watch = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting && entry.intersectionRatio >= .20) visible.add(entry.target);
+        else visible.delete(entry.target);
+      });
+      update();
+    },{threshold:[0,.20]});
+    films.forEach(function (film) { prefetch.observe(film); watch.observe(film); });
+  } else {
+    var inspect = function () {
+      films.forEach(function (film) {
+        var r = film.getBoundingClientRect();
+        if (r.top < innerHeight+450 && r.bottom > -450) nearby.add(film); else nearby.delete(film);
+        if (r.top < innerHeight && r.bottom > 0) visible.add(film); else visible.delete(film);
+      });
+      update();
+    };
+    window.addEventListener("scroll",inspect,{passive:true});
+    window.addEventListener("resize",inspect);
+    inspect();
+  }
+  document.addEventListener("visibilitychange",update);
+  if (motion.addEventListener) motion.addEventListener("change", function(e) { if(!manuallyChanged) { stopped=e.matches || !!dataSaver; update(); } });
+  update();
+})();
