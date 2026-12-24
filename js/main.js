@@ -130,26 +130,48 @@
     motion.addEventListener("change",()=>{if(motion.matches){for(const item of $$(".partner-group:not([aria-hidden]) .client",reels))original.append(item);clients.replaceChildren(original)}});
   }
 
-  // A compact still-photo gallery: opacity-only dissolves, no pan or zoom.
+  // Compact still-photo gallery: only show decoded, available images.
   const finale=$(".finale-gallery"), finalePhotos=finale?$$(".finale-photo",finale):[];
   let finaleIndex=0, finaleVisible=false, finaleTimer=0;
+  const readyPhoto=i=>finalePhotos[i]?.complete&&finalePhotos[i].naturalWidth>0;
+  function showFinale(index){
+    if(!readyPhoto(index))return;
+    finalePhotos.forEach((photo,i)=>{
+      photo.classList.toggle("is-active",i===index);
+      if(i===index)photo.removeAttribute("aria-hidden");
+      else photo.setAttribute("aria-hidden","true");
+    });
+    finaleIndex=index;
+  }
+  function recoverFinale(){
+    if(!readyPhoto(finaleIndex)){
+      const first=finalePhotos.findIndex((_,i)=>readyPhoto(i));
+      if(first>=0)showFinale(first);
+    }
+  }
   function updateFinale(){
     clearInterval(finaleTimer);finaleTimer=0;
+    recoverFinale();
     if(!finaleVisible||motion.matches||document.hidden||finalePhotos.length<2)return;
     finaleTimer=setInterval(()=>{
-      const next=(finaleIndex+1)%finalePhotos.length;
-      if(!finalePhotos[next].complete||!finalePhotos[next].naturalWidth)return;
-      finalePhotos[finaleIndex].classList.remove("is-active");
-      finalePhotos[finaleIndex].setAttribute("aria-hidden","true");
-      finalePhotos[next].classList.add("is-active");
-      finalePhotos[next].removeAttribute("aria-hidden");
-      finaleIndex=next;
+      for(let offset=1;offset<finalePhotos.length;offset++){
+        const next=(finaleIndex+offset)%finalePhotos.length;
+        if(readyPhoto(next)){showFinale(next);break}
+      }
     },5500);
   }
-  if(finale&&"IntersectionObserver" in window){
-    new IntersectionObserver(entries=>{
-      finaleVisible=entries[0].intersectionRatio>.2;updateFinale();
-    },{threshold:[0,.21]}).observe(finale);
+  if(finale){
+    for(const photo of finalePhotos){
+      photo.addEventListener("load",recoverFinale);
+      photo.addEventListener("error",recoverFinale);
+    }
+    recoverFinale();
+    if("IntersectionObserver" in window){
+      new IntersectionObserver(entries=>{
+        finaleVisible=entries[0].isIntersecting&&entries[0].intersectionRatio>=.2;
+        updateFinale();
+      },{threshold:[0,.2]}).observe(finale);
+    }else{finaleVisible=true;updateFinale()}
     motion.addEventListener("change",updateFinale);
     document.addEventListener("visibilitychange",updateFinale);
   }
