@@ -332,3 +332,73 @@ h3{font-size:clamp(1.8rem,3vw,2.7rem);line-height:1.1;letter-spacing:-.025em}
  .project-mclaren .project-image{aspect-ratio:4/4}
  .project-tech .project-image{aspect-ratio:4/4}
 }
+
+/* Editorial framing: retain the original image boundaries and use restrained
+   display-only colour correction. No zoom or overlays on faces and logos. */
+.project-image,.project-aside,.about-visual .image-frame{background:transparent}
+.project-image img,.project-aside img,.about-visual .image-frame img{
+  object-fit:contain;object-position:center!important;transform:none!important;
+  filter:brightness(1.045) contrast(1.025) saturate(1.055);
+}
+.project-mclaren .project-image img,.project-range .project-aside img{filter:brightness(1.13) contrast(1.015) saturate(1.045)}
+.project-tech .project-image img{filter:brightness(1.065) contrast(1.02) saturate(1.045)}
+.project-porsche .project-image img{filter:brightness(1.025) contrast(1.025) saturate(1.045)}
+.project-image{aspect-ratio:auto}
+.project-image img{height:auto}
+.project-aside{aspect-ratio:auto;max-width:240px}
+.project-aside img{height:auto}
+.about-visual .image-frame{aspect-ratio:2048/1582}
+.photo-finale .reel-window{aspect-ratio:16/9}
+.reel-window video{object-fit:contain;object-position:center}
+.photo-finale::after{display:none}
+.photo-finale-copy{position:relative;inset:auto;padding:22px 5vw 28px;background:#100f0d}
+.motion-ready .image-reveal .image-frame,.motion-ready .image-reveal .reel-window{clip-path:none}
+@media(min-width:781px) and (min-height:610px) and (prefers-reduced-motion:no-preference){
+  .cinema-ready .project{
+    display:grid;grid-template-columns:minmax(0,1.42fr) minmax(0,1fr);
+    grid-template-rows:minmax(0,1fr) minmax(0,.58fr);
+    gap:clamp(14px,2vw,32px) clamp(22px,4vw,64px);
+    padding:clamp(20px,3.5vh,44px) 5vw 76px;
+    align-items:center;
+  }
+  .cinema-ready .project-image{
+    position:relative;inset:auto;grid-column:1;grid-row:1/3;
+    height:100%;min-width:0;min-height:0;display:grid;place-items:center;
+  }
+  .cinema-ready .project-image img{width:100%;height:100%;min-height:0}
+  .cinema-ready .project-image::after{display:none}
+  .cinema-ready .project-content{
+    position:relative;inset:auto;grid-column:2;grid-row:1;
+    align-self:end;min-width:0;max-width:100%;padding:0;
+  }
+  .cinema-ready .project-content h3{font-size:clamp(3.1rem,5.6vw,6.5rem);line-height:.91}
+  .cinema-ready .project-tech .project-content h3{font-size:clamp(2.8rem,5vw,5.9rem)}
+  .cinema-ready .project-category{margin-bottom:12px}
+  .cinema-ready .project-content p:last-child{font-size:clamp(.95rem,1.2vw,1.14rem);line-height:1.55}
+  .cinema-ready .project-aside{
+    position:relative;inset:auto;grid-column:2;grid-row:2;
+    width:100%;max-width:100%;height:100%;min-height:0;opacity:1;
+    aspect-ratio:auto;display:flex;align-items:center;justify-content:flex-start;
+    box-shadow:none;
+  }
+  .cinema-ready .project-aside img{width:auto;height:100%;max-width:100%;object-fit:contain}
+  /* Portrait pairs use a balanced editorial spread, with copy in its own column. */
+  .cinema-ready .project-mclaren,.cinema-ready .project-tech{
+    grid-template-columns:minmax(0,1fr) minmax(0,.74fr) minmax(0,1.12fr);
+    grid-template-rows:minmax(0,1fr);gap:clamp(12px,2vw,30px);
+  }
+  .cinema-ready :is(.project-mclaren,.project-tech) .project-image{grid-column:1;grid-row:1}
+  .cinema-ready :is(.project-mclaren,.project-tech) .project-aside{grid-column:2;grid-row:1;align-self:center;height:82%;justify-content:center}
+  .cinema-ready :is(.project-mclaren,.project-tech) .project-aside img{width:100%;height:100%}
+  .cinema-ready :is(.project-mclaren,.project-tech) .project-content{grid-column:3;grid-row:1;align-self:center}
+  .cinema-ready :is(.project-mclaren,.project-tech) .project-content h3{font-size:clamp(2.6rem,4.6vw,5.6rem)}
+}
+@media(max-width:780px){
+  .project-image,.project-mclaren .project-image,.project-tech .project-image{aspect-ratio:auto;margin-inline:0}
+  .project-image img{width:100%;height:auto;max-height:78svh;object-fit:contain}
+  .photo-finale-copy{padding:18px 20px 26px;align-items:flex-start}
+}
+@media(max-height:710px) and (min-width:781px){
+  .cinema-ready .project-content h3{font-size:clamp(2.5rem,4.5vw,4.9rem);margin-bottom:10px}
+  .cinema-ready .project-content p:last-child{font-size:.95rem}
+}
