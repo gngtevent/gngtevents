@@ -29,7 +29,7 @@
   <link rel="preload" href="assets/fonts/cormorant-garamond-500-italic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/outfit-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/brand/wordmark-vector.svg" as="image">
-  <link rel="stylesheet" href="css/styles.css?v=20261223-motion">
+  <link rel="stylesheet" href="css/styles.css?v=20261224-cinema3">
   <script>document.documentElement.classList.add("js");</script>
   <script type="application/ld+json">
   {
@@ -73,15 +73,16 @@
 <body>
   <a class="skip" href="#content">Skip to content</a>
   <header class="site-header">
+    <div class="scroll-progress" aria-hidden="true"></div>
     <a class="brand" href="#top">
       <img src="assets/brand/wordmark-vector.svg" alt="" width="1634" height="666" fetchpriority="high">
       <span class="sr-only">GNGT &amp; Events, home</span>
     </a>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
     <nav id="site-nav" class="site-nav" aria-label="Primary">
+      <a href="#work">Work</a>
       <a href="#about">About</a>
       <a href="#services">Services</a>
-      <a href="#work">Work</a>
       <a href="#clients">Partnerships</a>
       <a href="#insights">Insights</a>
       <a href="#talent">Talent</a>
@@ -94,76 +95,114 @@
       <img class="hero-mark" src="assets/brand/wordmark-vector.svg" alt="GNGT &amp; Events" width="1634" height="666" fetchpriority="high">
       <div class="hero-row">
         <div class="hero-copy">
-          <h1>Elevating experiences for luxury brands &amp; creating unforgettable events</h1>
-          <p class="hero-place">360° luxury event management</p>
-          <a class="btn btn-solid hero-cta" href="#contact">Plan an event</a>
-          <a class="btn hero-cta" href="#work">Explore our work</a>
+          <p class="hero-place">360° luxury event management · UAE</p>
+          <h1><span class="hero-line">Extraordinary experiences.</span><span class="hero-line"><em>Every detail, considered.</em></span></h1>
+          <p class="hero-intro">Elevating luxury brands through exceptional events, production and hospitality.</p>
+          <div class="hero-actions">
+            <a class="btn btn-solid hero-cta" href="#contact">Plan an event</a>
+            <a class="btn hero-cta" href="#work">Explore our work</a>
+          </div>
         </div>
+      </div>
+      <a class="scroll-cue" href="#work" aria-label="Scroll to discover"><span></span><b>Discover</b></a>
+    </section>
+
+    <section class="section work" id="work">
+      <div class="wrap work-heading">
+        <p class="eyebrow reveal">Selected work</p>
+        <h2 class="reveal">The art of <em>experience.</em></h2>
+        <p class="deck reveal">Distinct brands. Different worlds. One commitment to excellence.</p>
+      </div>
+      <div class="cinema" aria-label="Featured projects">
+        <div class="cinema-stage">
+          <article class="project project-porsche is-current" data-project="0">
+            <div class="project-image"><img src="assets/portfolio/icons-of-porsche.webp" alt="GNGT welcoming guests at Icons of Porsche" loading="eager" decoding="async"></div>
+            <div class="project-aside"><img src="assets/portfolio/porsche-hosts.webp" alt="Porsche brand ambassadors at the guest welcome desk" loading="lazy" decoding="async"></div>
+            <div class="project-content"><p class="project-category">Brand experience · Guest hospitality</p><h3>Icons of <br><em>Porsche.</em></h3><p>Connecting an iconic automotive brand with its community through thoughtful guest experiences and professional hospitality.</p></div>
+          </article>
+          <article class="project project-mclaren" data-project="1">
+            <div class="project-image"><img src="assets/portfolio/mclaren-artura.webp" alt="McLaren sports car under dramatic lighting at an event" loading="lazy" decoding="async"></div>
+            <div class="project-aside"><img src="assets/portfolio/mclaren-hosts.webp" alt="McLaren Dubai welcome team" loading="lazy" decoding="async"></div>
+            <div class="project-content"><p class="project-category">Automotive · Launch experience</p><h3>McLaren<em> Dubai.</em></h3><p>Making the first impression count with refined styling, brand presentation and a dedicated guest-facing team.</p></div>
+          </article>
+          <article class="project project-tech" data-project="2">
+            <div class="project-image"><img src="assets/portfolio/technogym-hosts.webp" alt="Technogym Innovation Outlook registration hosts at the Museum of the Future" loading="lazy" decoding="async"></div>
+            <div class="project-aside"><img src="assets/portfolio/casa-technogym.webp" alt="Casa Technogym Dubai private villa setting" loading="lazy" decoding="async"></div>
+            <div class="project-content"><p class="project-category">Wellness · Luxury lifestyle</p><h3>Technogym<em> experiences.</em></h3><p>Bringing wellness, innovation and luxury lifestyle together, from guest welcome to immersive event environments.</p></div>
+          </article>
+          <article class="project project-range" data-project="3">
+            <div class="project-image"><img src="assets/portfolio/range-rover.webp" alt="GNGT event team in tailored uniforms at a Range Rover experience" loading="lazy" decoding="async"></div>
+            <div class="project-aside"><img src="assets/portfolio/range-rover-display.webp" alt="Range Rover display under sculptural lighting" loading="lazy" decoding="async"></div>
+            <div class="project-content"><p class="project-category">Luxury automotive · Hospitality</p><h3>Range <em>Rover.</em></h3><p>Discreet, polished hospitality and considered details that reflect the character of an extraordinary brand.</p></div>
+          </article>
+          <div class="chapter-nav" aria-label="Choose a featured project" hidden>
+            <button type="button" data-chapter="0" aria-current="true">Porsche</button>
+            <button type="button" data-chapter="1">McLaren</button>
+            <button type="button" data-chapter="2">Technogym</button>
+            <button type="button" data-chapter="3">Range Rover</button>
+          </div>
+        </div>
+      </div>
+      <div class="wrap film-feature">
+        <div class="film-copy">
+          <p class="eyebrow reveal">In motion</p>
+          <h3 class="reveal">Moments worth <em>remembering.</em></h3>
+          <p class="deck reveal">From the energy of the track to the quiet precision of a private launch, see our work come to life.</p>
+          <a class="text-link reveal" href="https://www.instagram.com/gngt.events/" target="_blank" rel="noopener noreferrer">Discover more on Instagram</a>
+        </div>
+        <figure class="reel-card reel-card-portrait reveal image-reveal">
+          <div class="reel-window">
+            <video class="scroll-film" muted playsinline loop preload="none" poster="assets/portfolio/scroll-event-poster.webp" data-src="assets/portfolio/cinema-event.mp4" aria-label="Highlights from actual GNGT events"></video>
+          </div>
+        </figure>
+      </div>
+      <div class="photo-finale image-reveal reveal">
+        <div class="reel-window"><video class="scroll-film" muted playsinline loop preload="none" poster="assets/portfolio/scroll-photo-poster.webp" data-src="assets/portfolio/cinema-photo.mp4" aria-label="A moving portfolio of GNGT event photography"></video></div>
+        <div class="photo-finale-copy"><span>Real events. Real moments.</span><a class="text-link" href="#contact">Create your next experience</a></div>
       </div>
     </section>
 
     <section class="section about" id="about">
       <div class="wrap about-grid">
-        <div>
-          <p class="eyebrow">About GNGT &amp; Events</p>
-          <h2>One partner. Every detail.</h2>
+        <div class="about-copy">
+          <p class="eyebrow reveal">About GNGT &amp; Events</p>
+          <h2 class="reveal">One partner.<br><em>Every detail.</em></h2>
+          <p class="about-lead reveal">A Dubai-based luxury event management agency, bringing exceptional brand experiences to life across the UAE.</p>
+          <p class="deck reveal">With over 15 years of experience, we bring creative direction, production and exceptional hospitality together. From the first conversation to the final guest departure, we make every moment feel effortless.</p>
+          <a class="text-link reveal" href="#services">Discover our expertise</a>
         </div>
-        <div>
-          <p class="about-lead">A Dubai-based 360° luxury event management agency, bringing brand experiences to life across the UAE.</p>
-          <p class="deck">With over 15 years of experience, we combine creative planning, refined production and exceptional hospitality. From concept to the final guest departure, our team coordinates every detail so you can focus on your brand and your guests.</p>
-        </div>
+        <figure class="about-visual image-reveal reveal">
+          <div class="image-frame"><img src="assets/portfolio/mini-jcw.webp" alt="GNGT team coordinating guest registration for MINI John Cooper Works" width="1440" height="809" loading="lazy" decoding="async" data-parallax></div>
+          <figcaption>MINI John Cooper Works · Guest registration</figcaption>
+        </figure>
       </div>
     </section>
 
     <section class="section" id="services">
       <div class="wrap">
-        <p class="eyebrow">What we do</p>
-        <h2>360° event solutions.</h2>
-        <p class="deck">From the first creative brief to the finishing touches, our services bring every part of your event together.</p>
+        <div class="section-intro">
+          <div><p class="eyebrow reveal">What we do</p><h2 class="reveal">Expertise, <em>without limits.</em></h2></div>
+          <p class="deck reveal">A complete 360° offering, seamlessly coordinated from concept to execution.</p>
+        </div>
         <div class="services-grid">
-          <article class="service"><h3>Event planning &amp; management</h3><p>Strategy, creative concepts, timelines and end-to-end project management.</p></article>
-          <article class="service"><h3>Production &amp; branding</h3><p>Event design, bespoke fabrication, signage, branded environments and installations.</p></article>
-          <article class="service"><h3>Staffing &amp; hospitality</h3><p>Professional hosts, hostesses, brand ambassadors, team leaders and hospitality teams.</p></article>
-          <article class="service"><h3>Catering</h3><p>Curated food and beverage experiences, from VIP receptions to track-day hospitality.</p></article>
-          <article class="service"><h3>Venue sourcing</h3><p>Selection and coordination of showrooms, circuits, hotels and private venues.</p></article>
-          <article class="service"><h3>Guest registration</h3><p>Guest lists, registration desks, credentials, wristbands and seamless arrivals.</p></article>
-          <article class="service"><h3>Photography &amp; videography</h3><p>Professional event imagery, promotional content and post-event highlights.</p></article>
-          <article class="service"><h3>Entertainment &amp; activities</h3><p>Tailored activations, guest experiences and supervised children’s programmes.</p></article>
-          <article class="service"><h3>Logistics &amp; on-site operations</h3><p>Transport coordination, supplier management, briefings and event-day delivery.</p></article>
-        </div>
-      </div>
-    </section>
-
-    <section class="section work" id="work">
-      <div class="wrap reel-section">
-        <p class="eyebrow">Selected work</p>
-        <h2>Experiences brought to life.</h2>
-        <div class="reel-grid">
-          <figure class="reel-card reel-card-wide">
-            <div class="reel-window">
-              <video class="scroll-film" muted playsinline loop preload="none" poster="assets/portfolio/scroll-photo-poster.webp" data-src="assets/portfolio/scroll-photo.mp4" aria-label="A moving portfolio of GNGT event photography"></video>
-            </div>
-            <figcaption class="reel-caption">Our work in pictures</figcaption>
-          </figure>
-          <figure class="reel-card reel-card-portrait">
-            <div class="reel-window">
-              <video class="scroll-film" muted playsinline loop preload="none" poster="assets/portfolio/scroll-event-poster.webp" data-src="assets/portfolio/scroll-event.mp4" aria-label="Highlights from GNGT events"></video>
-            </div>
-            <figcaption class="reel-caption">Our events in motion</figcaption>
-          </figure>
-        </div>
-        <div class="reel-actions">
-          <a class="text-link portfolio-social" href="https://www.instagram.com/gngt.events/" target="_blank" rel="noopener noreferrer">Discover more on Instagram</a>
-          <button type="button" class="reel-motion-toggle" aria-label="Pause portfolio motion" hidden><span aria-hidden="true">Ⅱ</span> Pause motion</button>
+          <article class="service reveal"><h3>Event planning &amp; management</h3><p>Strategy, creative concepts, timelines and end-to-end project management.</p></article>
+          <article class="service reveal"><h3>Production &amp; branding</h3><p>Event design, bespoke fabrication, signage, branded environments and installations.</p></article>
+          <article class="service reveal"><h3>Staffing &amp; hospitality</h3><p>Professional hosts, hostesses, brand ambassadors, team leaders and hospitality teams.</p></article>
+          <article class="service reveal"><h3>Catering</h3><p>Curated food and beverage experiences, from VIP receptions to track-day hospitality.</p></article>
+          <article class="service reveal"><h3>Venue sourcing</h3><p>Selection and coordination of showrooms, circuits, hotels and private venues.</p></article>
+          <article class="service reveal"><h3>Guest registration</h3><p>Guest lists, registration desks, credentials, wristbands and seamless arrivals.</p></article>
+          <article class="service reveal"><h3>Photography &amp; videography</h3><p>Professional event imagery, promotional content and post-event highlights.</p></article>
+          <article class="service reveal"><h3>Entertainment &amp; activities</h3><p>Tailored activations, guest experiences and supervised children’s programmes.</p></article>
+          <article class="service reveal"><h3>Logistics &amp; on-site operations</h3><p>Transport coordination, supplier management, briefings and event-day delivery.</p></article>
         </div>
       </div>
     </section>
 
     <section class="section center" id="clients">
       <div class="wrap">
-        <p class="eyebrow">Our partnerships</p>
-        <h2>Trusted by leading brands.</h2>
-        <p class="deck">Lasting relationships, built through exceptional experiences.</p>
+        <p class="eyebrow reveal">Our partnerships</p>
+        <h2 class="reveal">Trusted by <em>leading brands.</em></h2>
+        <p class="deck reveal">Lasting relationships, built through exceptional experiences.</p>
         <div class="clients">
           <ul class="client-list">
             <li class="client is-gold"><div class="client-logo"><img src="assets/logos/porsche-wordmark-current.svg" alt="Porsche" loading="lazy" onerror="this.hidden=true;this.parentElement.classList.add('logo-fallback')"></div><span class="client-name">Porsche</span></li>
@@ -197,35 +236,36 @@
 
     <section class="section insights" id="insights">
       <div class="wrap">
-        <p class="eyebrow">Insights</p>
-        <h2>Details that make the difference.</h2>
+        <p class="eyebrow reveal">Insights</p>
+        <h2 class="reveal">Details that <em>make the difference.</em></h2>
         <div class="insights-grid">
-          <article><h3>Design for the guest journey</h3><p>Plan the experience from arrival to departure. Registration, signage and thoughtful hospitality help guests feel welcomed at every touchpoint.</p></article>
-          <article><h3>Bring the brand to life</h3><p>Choose a cohesive visual language for the venue, printed materials, staff presentation and content. Consistency makes the experience memorable.</p></article>
-          <article><h3>Prepare for every moment</h3><p>A clear running order, trained teams and coordinated suppliers keep the day moving, leaving space for the interactions that matter.</p></article>
+          <article class="reveal"><h3>Design for the guest journey</h3><p>Plan the experience from arrival to departure. Registration, signage and thoughtful hospitality help guests feel welcomed at every touchpoint.</p></article>
+          <article class="reveal"><h3>Bring the brand to life</h3><p>Choose a cohesive visual language for the venue, printed materials, staff presentation and content. Consistency makes the experience memorable.</p></article>
+          <article class="reveal"><h3>Prepare for every moment</h3><p>A clear running order, trained teams and coordinated suppliers keep the day moving, leaving space for the interactions that matter.</p></article>
         </div>
         <a class="btn" href="https://www.instagram.com/gngt.events/" target="_blank" rel="noopener noreferrer">See our latest events on Instagram</a>
       </div>
     </section>
 
     <section class="section" id="talent">
-      <div class="wrap talent-compact">
+      <div class="wrap talent-compact reveal">
         <div>
           <h2>Talent applications</h2>
           <p>Apply to join our professional event team.</p>
         </div>
-        <a class="btn talent-apply" href="https://forms.zohopublic.com/gngtampevents1/form/GNGTTalentApplicationForm/formperma/LdGRXnJcmK-TaZK58vvepI6T4eun9qNyVn5MJ6BofcA?utm_source=ig&amp;utm_medium=social&amp;utm_content=link_in_bio&amp;utm_id=97760_v0_s00_e0_tv3" target="_blank" rel="noopener noreferrer">Apply now <span aria-hidden="true">↗</span></a>
+        <a class="btn talent-apply" href="https://forms.zohopublic.com/gngtampevents1/form/GNGTTalentApplicationForm/formperma/LdGRXnJcmK-TaZK58vvepI6T4eun9qNyVn5MJ6BofcA?utm_source=ig&amp;utm_medium=social&amp;utm_content=link_in_bio&amp;utm_id=97760_v0_s00_e0_tv3" target="_blank" rel="noopener noreferrer">Apply now</a>
       </div>
     </section>
 
     <section class="section" id="contact">
       <div class="wrap contact-grid">
         <div>
-          <p class="eyebrow">Contact</p>
-          <h2>Let’s create something exceptional.</h2>
-          <p class="deck">Tell us about your vision, preferred date and venue. We’ll help bring the right team and every detail together.</p>
+          <p class="eyebrow reveal">Contact</p>
+          <h2 class="reveal">Let’s create something <em>exceptional.</em></h2>
+          <p class="deck reveal">Tell us about your next event. We’ll bring your vision to life with the right people, creativity and attention to detail.</p>
+          <a class="btn btn-solid reveal" href="mailto:naghmeh@gngtevents.com?subject=GNGT%20%26%20Events%20-%20Event%20Enquiry">Start a conversation</a>
         </div>
-        <ul class="contact-list">
+        <ul class="contact-list reveal">
           <li>
             <span>WhatsApp</span>
             <a href="https://wa.me/971502552085" target="_blank" rel="noopener noreferrer">+971 50 255 2085</a>
@@ -253,7 +293,7 @@
 
   <footer class="site-foot">
     <img src="assets/brand/wordmark-vector.svg" alt="" width="1634" height="666">
-    <p>GNGT Event Management · Dubai, United Arab Emirates</p>
+    <p>GNGT &amp; Events</p>
     <p><a href="https://www.instagram.com/gngt.events/" target="_blank" rel="noopener noreferrer">Instagram</a> · <a href="/links/">Explore &amp; Connect</a></p>
   </footer>
 
@@ -261,7 +301,8 @@
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.05 4.91A9.82 9.82 0 0 0 12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.91-7.02zm-7.01 15.24h-.01a8.2 8.2 0 0 1-4.18-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.23 8.24-8.23 2.2 0 4.27.86 5.82 2.42a8.18 8.18 0 0 1 2.41 5.83c0 4.54-3.7 8.22-8.23 8.22zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.12-.17.25-.64.81-.78.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-2-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.51.11-.11.25-.29.37-.43.12-.14.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.4-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.23.25-.87.85-.87 2.07 0 1.22.89 2.4 1.01 2.56.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.14-1.18-.06-.11-.23-.17-.48-.29z"/></svg>
   </a>
 
-  <script src="js/main.js?v=20261223-motion" defer></script>
+  <script src="js/main.js?v=20261224-cinema3" defer></script>
 </body>
 </html>
+
 

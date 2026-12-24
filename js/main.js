@@ -1,510 +1,170 @@
-(function () {
-  var header = document.querySelector(".site-header");
-  var toggle = document.querySelector(".nav-toggle");
-  var nav = document.querySelector("#site-nav");
-  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var smallScreen = window.matchMedia("(max-width: 820px)");
-
-  var heroLogo = document.querySelector(".hero-mark");
-  var brand = document.querySelector(".site-header .brand");
-  var dockLogo = brand && brand.querySelector("img");
-
-  // Render the SVG at hero size, scaling it down instead of enlarging a
-  // navigation-sized bitmap. Cache layout measurements outside scroll events.
-  var brandGeometry = null;
-  var docked = null;
-  function measureBrand() {
-    if (!heroLogo || !brand || !dockLogo) return;
+(() => {
+  "use strict";
+  const $ = (s,root=document) => root.querySelector(s);
+  const $$ = (s,root=document) => [...root.querySelectorAll(s)];
+  const header=$(".site-header"), brand=$(".brand"), dockLogo=$(".brand img"), heroLogo=$(".hero-mark"), nav=$("#site-nav"), toggle=$(".nav-toggle"), progress=$(".scroll-progress");
+  const motion=matchMedia("(prefers-reduced-motion: reduce)"), mobile=matchMedia("(max-width:780px)");
+  let geometry, frame=0, navOpen=false;
+  const cinema=$(".cinema"), stage=$(".cinema-stage"), projects=$$(".project"), chapters=$$("[data-chapter]"), chapterNav=$(".chapter-nav");
+  let currentChapter=-1;
+  const cinemaMedia=matchMedia("(min-width: 781px) and (min-height: 610px) and (prefers-reduced-motion: no-preference)");
+  function syncCinema(){
+    const enabled=cinemaMedia.matches&&projects.length>0;
+    document.documentElement.classList.toggle("cinema-ready",enabled);
+    chapterNav.hidden=!enabled;
+    currentChapter=-1;
+    if(!enabled){projects.forEach(p=>{p.removeAttribute("aria-hidden");p.classList.remove("is-current")});projects[0]?.classList.add("is-current")}
+    schedule();
+  }
+  function renderCinema(){
+    if(!cinemaMedia.matches||!cinema)return;
+    const rect=cinema.getBoundingClientRect(), span=cinema.offsetHeight-stage.offsetHeight;
+    const t=Math.min(1,Math.max(0,(header.offsetHeight-rect.top)/Math.max(1,span)));
+    const index=Math.min(projects.length-1,Math.round(t*(projects.length-1)));
+    if(index===currentChapter)return;
+    currentChapter=index;
+    projects.forEach((p,i)=>{p.classList.toggle("is-current",i===index);p.setAttribute("aria-hidden",String(i!==index))});
+    chapters.forEach((b,i)=>{if(i===index)b.setAttribute("aria-current","true");else b.removeAttribute("aria-current")});
+  }
+  cinemaMedia.addEventListener("change",syncCinema);
+  chapters.forEach((b,i)=>b.addEventListener("click",()=>{
+    const start=cinema.getBoundingClientRect().top+scrollY-header.offsetHeight;
+    window.scrollTo({top:start+(cinema.offsetHeight-stage.offsetHeight)*i/(projects.length-1),behavior:"smooth"});
+  }));
+  function measureBrand(){
+    const from=heroLogo.getBoundingClientRect(), to=brand.getBoundingClientRect();
+    if(!from.width||!to.width)return;
+    geometry={x:from.left-to.left,y:from.top+scrollY-to.top,scale:to.width/from.width,distance:mobile.matches?150:235};
+    dockLogo.style.setProperty("--hero-logo-width",from.width+"px");
     document.documentElement.classList.add("logo-motion");
-    var source = heroLogo.getBoundingClientRect();
-    var dest = brand.getBoundingClientRect();
-    if (!dest.width || !source.width) return;
-    brandGeometry = {
-      width: source.width,
-      left: source.left - dest.left,
-      top: source.top + window.scrollY - dest.top,
-      scale: dest.width / source.width,
-      distance: window.matchMedia("(max-width: 800px)").matches ? 155 : 205
-    };
-    dockLogo.style.setProperty("--hero-logo-width", source.width + "px");
-    docked = null;
-    updateBrand();
+    render();
   }
-  function updateBrand() {
-    if (!brandGeometry) return;
-    var g = brandGeometry;
-    var scroll = Math.max(0, window.scrollY);
-    var progress = Math.min(1, scroll / g.distance);
-    if (document.body.classList.contains("nav-open")) progress = 1;
-    if (reduced) progress = progress > .5 ? 1 : 0;
-    if (progress === 1 && docked === true) return;
-    var eased = progress * progress * (3 - 2 * progress);
-    var remaining = 1 - eased;
-    // The initial scrolling motion follows the page; the easing then settles
-    // the logo in the fixed header without repeated layout or blur filters.
-    var x = g.left * remaining;
-    var y = (g.top - Math.min(scroll,g.distance) * .35) * remaining;
-    var scale = g.scale + (1 - g.scale) * remaining;
-    dockLogo.style.transform = "translate3d(" + x.toFixed(3) + "px," + y.toFixed(3) + "px,0) scale(" + scale.toFixed(5) + ")";
-    docked = progress === 1;
-  }
-
-  function onScroll() {
-    if (header) header.classList.toggle("is-scrolled", window.scrollY > 8);
-    updateBrand();
-  }
-
-  function closeNav() {
-    if (!nav || !toggle) return;
-    nav.classList.remove("is-open");
-    toggle.setAttribute("aria-expanded", "false");
-    toggle.textContent = "Menu";
-    document.body.classList.remove("nav-open");
-    updateBrand();
-  }
-
-  if (toggle && nav) {
-    toggle.addEventListener("click", function () {
-      var open = !nav.classList.contains("is-open");
-      nav.classList.toggle("is-open", open);
-      toggle.setAttribute("aria-expanded", open ? "true" : "false");
-      toggle.textContent = open ? "Close" : "Menu";
-      document.body.classList.toggle("nav-open", open);
-      updateBrand();
-    });
-    nav.addEventListener("click", function (event) {
-      if (event.target.closest("a")) closeNav();
-    });
-    document.addEventListener("keydown", function (event) {
-      if (event.key === "Escape" && nav.classList.contains("is-open")) {
-        closeNav();
-        toggle.focus();
-      }
-    });
-  }
-
-  // Keep native section-link destinations for accessibility and no-JS fallback,
-  // but scroll in place without adding a visible hash to the address bar.
-  function sectionTarget(hash) {
-    if (!hash || hash.charAt(0) !== "#" || hash.length < 2) return null;
-    try { return document.getElementById(decodeURIComponent(hash.slice(1))); }
-    catch (error) { return null; }
-  }
-
-  function clearSectionHash() {
-    if (window.location.hash) {
-      window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
+  function render(){
+    frame=0;
+    const y=Math.max(0,scrollY);
+    header.classList.toggle("is-scrolled",y>12);
+    renderCinema();
+    if(geometry){
+      const g=geometry;
+      let p=navOpen?1:Math.min(1,y/g.distance);
+      if(motion.matches)p=p>.5?1:0;
+      const eased=p*p*(3-2*p), rest=1-eased;
+      dockLogo.style.transform=`translate3d(${g.x*rest}px,${(g.y-Math.min(y,g.distance)*.28)*rest}px,0) scale(${g.scale+(1-g.scale)*rest})`;
     }
+    progress.style.transform=`scaleX(${Math.min(1,y/Math.max(1,document.documentElement.scrollHeight-innerHeight))})`;
+    let active=null;
+    for(const section of sections) if(section.getBoundingClientRect().top<innerHeight*.4) active=section.id;
+    for(const link of navLinks){if(link.hash==="#"+active)link.setAttribute("aria-current","location");else link.removeAttribute("aria-current");}
+    if(!motion.matches&&!mobile.matches){
+      for(const image of parallaxImages){
+        const r=image.parentElement.getBoundingClientRect();
+        if(r.bottom<0||r.top>innerHeight)continue;
+        const delta=Math.max(-13,Math.min(13,(innerHeight/2-r.top-r.height/2)*.025));
+        image.style.setProperty("--parallax",delta.toFixed(1)+"px");
+      }
+    }else for(const image of parallaxImages)image.style.removeProperty("--parallax");
   }
-
-  document.addEventListener("click", function (event) {
-    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    var link = event.target.closest("a[href^='#']");
-    if (!link || link.hasAttribute("download") || (link.target && link.target !== "_self")) return;
-    var target = sectionTarget(link.getAttribute("href"));
-    if (!target) return;
-    event.preventDefault();
-    closeNav();
-    clearSectionHash();
-    if (!target.hasAttribute("tabindex")) target.setAttribute("tabindex", "-1");
-    target.focus({ preventScroll: true });
-    target.scrollIntoView({ behavior: reduced ? "instant" : "smooth", block: "start" });
+  const sections=$$("main section[id]"),navLinks=$$("a[href^='#']",nav),parallaxImages=$$("[data-parallax]");
+  function schedule(){if(!frame)frame=requestAnimationFrame(render)}
+  function setNav(open){
+    navOpen=open;nav.classList.toggle("is-open",open);document.body.classList.toggle("nav-open",open);toggle.setAttribute("aria-expanded",String(open));toggle.textContent=open?"Close":"Menu";schedule();
+  }
+  toggle.addEventListener("click",()=>setNav(!navOpen));
+  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&navOpen){setNav(false);toggle.focus()}});
+  mobile.addEventListener("change",()=>{if(!mobile.matches)setNav(false);measureBrand()});
+  function targetFor(hash){try{return hash&&document.getElementById(decodeURIComponent(hash.slice(1)))}catch{return null}}
+  function clearHash(){if(location.hash)history.replaceState(history.state,"",location.pathname+location.search)}
+  document.addEventListener("click",e=>{
+    if(e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+    const a=e.target.closest("a[href^='#']"),target=a&&targetFor(a.hash);
+    if(!target)return;
+    e.preventDefault();setNav(false);clearHash();
+    if(!target.hasAttribute("tabindex"))target.setAttribute("tabindex","-1");
+    target.focus({preventScroll:true});target.scrollIntoView({behavior:motion.matches?"instant":"smooth",block:"start"});
   });
-
-  // Existing bookmarks such as /#work still open the right section, then
-  // normalize to the clean homepage URL without losing the visitor's position.
-  var initialTarget = sectionTarget(window.location.hash);
-  if (initialTarget) {
-    clearSectionHash();
-    window.requestAnimationFrame(function () {
-      initialTarget.scrollIntoView({ behavior: "instant", block: "start" });
-    });
-  }
-
-  // Two seamless, right-to-left partner reels. Retain the original list for
-  // users who prefer reduced motion or browse without JavaScript.
-  var clients = document.querySelector(".clients");
-  var originalList = clients && clients.querySelector(".client-list");
-  if (originalList && !reduced) {
-    var logos = Array.from(originalList.children);
-    var fragment = document.createDocumentFragment();
-    var reel = document.createElement("div");
-    reel.className = "partner-reels";
-    reel.setAttribute("aria-label", "Our partner brands");
-    [logos.slice(0, 12), logos.slice(12)].forEach(function (group, index) {
-      var row = document.createElement("div");
-      row.className = "partner-row partner-row-" + (index + 1);
-      var track = document.createElement("div");
-      track.className = "partner-track";
-      var list = document.createElement("ul");
-      list.className = "partner-group";
-      group.forEach(function (logo) {
-        var img = logo.querySelector("img");
-        if (img) img.loading = "eager";
-        list.appendChild(logo);
-      });
-      var duplicate = list.cloneNode(true);
-      duplicate.setAttribute("aria-hidden", "true");
-      track.appendChild(list);
-      track.appendChild(duplicate);
-      row.appendChild(track);
-      reel.appendChild(row);
-    });
-    fragment.appendChild(reel);
-    clients.replaceChildren(fragment);
-    clients.classList.add("has-reels");
-  }
-
-  var revealNodes = document.querySelectorAll(".reveal");
-  if (!reduced && "IntersectionObserver" in window) {
-    var revealObserver = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (!entry.isIntersecting) return;
-        entry.target.classList.add("is-in");
-        revealObserver.unobserve(entry.target);
-      });
-    }, { threshold: 0, rootMargin: "0px 0px -6% 0px" });
-    revealNodes.forEach(function (node) { revealObserver.observe(node); });
-  } else {
-    revealNodes.forEach(function (node) { node.classList.add("is-in"); });
-  }
-
-  function parallax() {
-    if (reduced || smallScreen.matches) return;
-    var height = window.innerHeight || 1;
-    document.querySelectorAll("[data-parallax]").forEach(function (img) {
-      var frame = img.parentElement;
-      if (!frame) return;
-      var rect = frame.getBoundingClientRect();
-      if (rect.bottom < -40 || rect.top > height + 40) return;
-      var amount = parseFloat(img.getAttribute("data-parallax")) || 14;
-      var progress = (rect.top + rect.height / 2 - height / 2) / height;
-      var y = Math.max(-amount, Math.min(amount, -progress * amount));
-      img.style.transform = "translate3d(0," + y.toFixed(1) + "px,0)";
-    });
-  }
-
-  var scrollTicking = false;
-  window.addEventListener("scroll", function () {
-    if (scrollTicking) return;
-    scrollTicking = true;
-    window.requestAnimationFrame(function () {
-      onScroll();
-      parallax();
-      scrollTicking = false;
-    });
-  }, { passive: true });
-  window.addEventListener("resize", function () { window.requestAnimationFrame(measureBrand); }, { passive: true });
-  window.addEventListener("pageshow", measureBrand);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(measureBrand);
+  const initial=targetFor(location.hash);
+  if(initial){clearHash();requestAnimationFrame(()=>initial.scrollIntoView({behavior:"instant",block:"start"}))}
+  addEventListener("scroll",schedule,{passive:true});
+  addEventListener("resize",()=>requestAnimationFrame(measureBrand),{passive:true});
+  addEventListener("pageshow",measureBrand);
+  if(document.fonts?.ready)document.fonts.ready.then(measureBrand);
+  syncCinema();
   measureBrand();
-  onScroll();
-  parallax();
 
-  var cfg = window.GNGT_FILM || {};
-  var root = document.querySelector("[data-film]");
-  var modal = document.querySelector("[data-film-modal]");
-  if (!root || !modal || !cfg.provider) return;
+  // Progressive enhancement: content remains visible without JavaScript, and
+  // visitors requesting reduced motion see the complete layout immediately.
+  const reveals=$$(".reveal");
+  if(!motion.matches&&"IntersectionObserver" in window){
+    const mobileProjectObserver=new IntersectionObserver(entries=>{
+      for(const e of entries)if(e.isIntersecting){e.target.classList.add("project-seen");mobileProjectObserver.unobserve(e.target)}
+    },{threshold:.08});
+    for(const p of projects)mobileProjectObserver.observe(p);
+    document.documentElement.classList.add("project-motion");
+  }
+  for(const grid of $$(".services-grid,.insights-grid")){
+    [...grid.children].forEach((node,index)=>node.style.setProperty("--delay",Math.min(index%3,2)*85+"ms"));
+  }
+  if(!motion.matches&&"IntersectionObserver" in window){
+    const observer=new IntersectionObserver(entries=>{
+      for(const entry of entries)if(entry.isIntersecting){entry.target.classList.add("is-in");observer.unobserve(entry.target)}
+    },{rootMargin:"0px 0px -4% 0px",threshold:0});
+    document.documentElement.classList.add("motion-ready");
+    reveals.forEach(node=>observer.observe(node));
+    motion.addEventListener("change",()=>{if(motion.matches){document.documentElement.classList.remove("motion-ready");observer.disconnect();reveals.forEach(n=>n.classList.add("is-in"))}});
+  }else reveals.forEach(n=>n.classList.add("is-in"));
 
-  var poster = root.querySelector("[data-film-poster]");
-  var mount = root.querySelector("[data-film-bg]");
-  var openButton = root.querySelector("[data-film-open]");
-  var stage = modal.querySelector("[data-film-stage]");
-  var closeButton = modal.querySelector(".film-close");
-  var bgPlayer = null;
-  var playing = false;
-  var lastFocus = null;
-
-  if (poster && cfg.poster) poster.src = cfg.poster;
-
-  function youtubeBackgroundUrl(id) {
-    var params = new URLSearchParams({
-      autoplay: "1",
-      mute: "1",
-      controls: "0",
-      loop: "1",
-      playlist: id,
-      playsinline: "1",
-      rel: "0",
-      modestbranding: "1",
-      iv_load_policy: "3",
-      disablekb: "1",
-      fs: "0"
+  const clients=$(".clients"),original=$(".client-list",clients);
+  if(original&&!motion.matches){
+    const logos=[...original.children],reels=document.createElement("div");
+    reels.className="partner-reels";reels.setAttribute("aria-label","Our partner brands");
+    [logos.slice(0,12),logos.slice(12)].forEach((group,index)=>{
+      const row=document.createElement("div"),track=document.createElement("div"),list=document.createElement("ul");
+      row.className="partner-row partner-row-"+(index+1);track.className="partner-track";list.className="partner-group";
+      group.forEach(logo=>{const img=$("img",logo);if(img)img.loading="eager";list.append(logo)});
+      const clone=list.cloneNode(true);clone.setAttribute("aria-hidden","true");track.append(list,clone);row.append(track);reels.append(row);
     });
-    return "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(id) + "?" + params.toString();
-  }
-
-  function youtubeLightboxUrl(id) {
-    var params = new URLSearchParams({
-      autoplay: "1",
-      playsinline: "1",
-      rel: "0",
-      modestbranding: "1"
-    });
-    return "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(id) + "?" + params.toString();
-  }
-
-  function markPlaying() {
-    playing = true;
-    root.classList.add("is-playing");
-  }
-
-  function coverElement(node) {
-    node.setAttribute("tabindex", "-1");
-    node.setAttribute("aria-hidden", "true");
-    mount.appendChild(node);
-  }
-
-  function mountFile() {
-    var video = document.createElement("video");
-    video.src = cfg.file;
-    video.muted = true;
-    video.defaultMuted = true;
-    video.loop = true;
-    video.autoplay = true;
-    video.playsInline = true;
-    video.setAttribute("muted", "");
-    video.setAttribute("playsinline", "");
-    if (cfg.poster) video.poster = cfg.poster;
-    coverElement(video);
-    video.addEventListener("playing", markPlaying);
-    var attempt = video.play();
-    if (attempt && typeof attempt.catch === "function") attempt.catch(function () {});
-    bgPlayer = video;
-  }
-
-  function mountYoutube() {
-    var holder = document.createElement("div");
-    holder.id = "gngt-film-bg";
-    mount.appendChild(holder);
-
-    function createPlayer() {
-      if (!window.YT || !window.YT.Player) return;
-      bgPlayer = new window.YT.Player("gngt-film-bg", {
-        videoId: cfg.youtubeId,
-        host: "https://www.youtube-nocookie.com",
-        playerVars: {
-          autoplay: 1,
-          mute: 1,
-          controls: 0,
-          loop: 1,
-          playlist: cfg.youtubeId,
-          playsinline: 1,
-          rel: 0,
-          modestbranding: 1,
-          iv_load_policy: 3,
-          disablekb: 1,
-          fs: 0,
-          cc_load_policy: 0
-        },
-        events: {
-          onReady: function (event) {
-            event.target.mute();
-            event.target.playVideo();
-          },
-          onStateChange: function (event) {
-            if (event.data === window.YT.PlayerState.PLAYING) markPlaying();
-          }
-        }
-      });
+    clients.replaceChildren(reels);
+    if("IntersectionObserver" in window){
+      new IntersectionObserver(entries=>{for(const e of entries)$$(".partner-track",e.target).forEach(t=>t.style.animationPlayState=e.isIntersecting?"running":"paused")}).observe(reels);
     }
+    motion.addEventListener("change",()=>{if(motion.matches){for(const item of $$(".partner-group:not([aria-hidden]) .client",reels))original.append(item);clients.replaceChildren(original)}});
+  }
 
-    if (window.YT && window.YT.Player) {
-      createPlayer();
-      return;
+  // Muted playback follows the viewport. A single film plays at a time to keep
+  // scrolling smooth and to prevent competing motion. Posters remain on failure.
+  const films=$$(".scroll-film"), ratios=new Map(), nearby=new Set(), failed=new Set();
+  const saveData=!!navigator.connection?.saveData;
+  let paused=motion.matches||saveData, activeFilm=null;
+  function load(f){
+    if(f.getAttribute("src")||failed.has(f))return;
+    f.muted=true;f.defaultMuted=true;f.playsInline=true;f.src=f.dataset.src;f.preload="auto";f.load();
+  }
+  function updatePlayback(){
+    const chosen=films.filter(f=>!failed.has(f)&&(ratios.get(f)||0)>.14).sort((a,b)=>ratios.get(b)-ratios.get(a))[0];
+    const next=paused||document.hidden?null:chosen;
+    for(const f of films){
+      if(!paused&&!document.hidden&&nearby.has(f))load(f);
+      if(f!==next)f.pause();
     }
-
-    var previous = window.onYouTubeIframeAPIReady;
-    window.onYouTubeIframeAPIReady = function () {
-      if (typeof previous === "function") previous();
-      createPlayer();
-    };
-    var script = document.createElement("script");
-    script.src = "https://www.youtube.com/iframe_api";
-    script.onerror = function () {
-      mount.innerHTML = "";
-      var frame = document.createElement("iframe");
-      frame.src = youtubeBackgroundUrl(cfg.youtubeId);
-      frame.title = "";
-      frame.allow = "autoplay; encrypted-media";
-      frame.referrerPolicy = "strict-origin-when-cross-origin";
-      coverElement(frame);
-      window.setTimeout(markPlaying, 1200);
-    };
-    document.head.appendChild(script);
-
-    window.setTimeout(function () {
-      if (!playing) root.classList.add("is-poster");
-    }, 4500);
-  }
-
-  function mountBackground() {
-    var saveData = navigator.connection && navigator.connection.saveData;
-    if (reduced || smallScreen.matches || saveData) return;
-    if (cfg.provider === "file" && cfg.file) {
-      mountFile();
-      return;
+    if(next){
+      load(next);
+      if(next.paused&&next!==activeFilm){next.play().catch(()=>{if(activeFilm===next)activeFilm=null})}
     }
-    if (cfg.provider === "youtube" && cfg.youtubeId) mountYoutube();
+    activeFilm=next||null;
   }
-
-  function pauseBackground() {
-    if (!bgPlayer) return;
-    try {
-      if (typeof bgPlayer.pauseVideo === "function") bgPlayer.pauseVideo();
-      else if (typeof bgPlayer.pause === "function") bgPlayer.pause();
-    } catch (error) { /* player may not be ready */ }
+  for(const f of films){
+    f.addEventListener("error",()=>{failed.add(f);f.removeAttribute("src");f.load();updatePlayback()});
+    f.addEventListener("playing",()=>f.classList.add("is-playing"));
   }
-
-  function resumeBackground() {
-    if (!bgPlayer || reduced || smallScreen.matches) return;
-    try {
-      if (typeof bgPlayer.playVideo === "function") {
-        bgPlayer.mute();
-        bgPlayer.playVideo();
-      } else if (typeof bgPlayer.play === "function") {
-        bgPlayer.play();
-      }
-    } catch (error) { /* ignore */ }
+  if("IntersectionObserver" in window){
+    const prefetch=new IntersectionObserver(entries=>{for(const e of entries)e.isIntersecting?nearby.add(e.target):nearby.delete(e.target);updatePlayback()},{rootMargin:"500px 0px"});
+    const observer=new IntersectionObserver(entries=>{for(const e of entries)ratios.set(e.target,e.intersectionRatio);updatePlayback()},{threshold:[0,.15,.3,.5,.75,1]});
+    for(const f of films){prefetch.observe(f);observer.observe(f)}
+  }else{
+    const inspect=()=>{for(const f of films){const r=f.getBoundingClientRect();ratios.set(f,Math.max(0,Math.min(r.bottom,innerHeight)-Math.max(0,r.top))/r.height);if(r.top<innerHeight+500&&r.bottom>-500)nearby.add(f);else nearby.delete(f)}updatePlayback()};
+    addEventListener("scroll",inspect,{passive:true});inspect();
   }
-
-  function focusable() {
-    return modal.querySelectorAll("button, iframe, video, a[href]");
-  }
-
-  function openModal() {
-    lastFocus = document.activeElement;
-    stage.innerHTML = "";
-    if (cfg.provider === "file" && cfg.file) {
-      var video = document.createElement("video");
-      video.src = cfg.file;
-      video.controls = true;
-      video.autoplay = true;
-      video.playsInline = true;
-      if (cfg.poster) video.poster = cfg.poster;
-      video.setAttribute("controls", "");
-      stage.appendChild(video);
-    } else if (cfg.youtubeId) {
-      var frame = document.createElement("iframe");
-      frame.src = youtubeLightboxUrl(cfg.youtubeId);
-      frame.title = "GNGT event film";
-      frame.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
-      frame.allowFullscreen = true;
-      frame.referrerPolicy = "strict-origin-when-cross-origin";
-      stage.appendChild(frame);
-    }
-    pauseBackground();
-    modal.hidden = false;
-    document.body.classList.add("modal-open");
-    closeButton.focus();
-  }
-
-  function closeModal() {
-    if (modal.hidden) return;
-    stage.innerHTML = "";
-    modal.hidden = true;
-    document.body.classList.remove("modal-open");
-    resumeBackground();
-    if (lastFocus && typeof lastFocus.focus === "function") lastFocus.focus();
-  }
-
-  if (openButton) openButton.addEventListener("click", openModal);
-  modal.addEventListener("click", function (event) {
-    if (event.target.closest("[data-film-close]")) closeModal();
-  });
-  document.addEventListener("keydown", function (event) {
-    if (modal.hidden) return;
-    if (event.key === "Escape") {
-      event.preventDefault();
-      closeModal();
-      return;
-    }
-    if (event.key !== "Tab") return;
-    var nodes = focusable();
-    if (!nodes.length) return;
-    var first = nodes[0];
-    var last = nodes[nodes.length - 1];
-    if (event.shiftKey && document.activeElement === first) {
-      event.preventDefault();
-      last.focus();
-    } else if (!event.shiftKey && document.activeElement === last) {
-      event.preventDefault();
-      first.focus();
-    }
-  });
-
-  mountBackground();
-})();
-
-(function () {
-  var section = document.querySelector(".reel-section");
-  if (!section) return;
-  var films = Array.from(section.querySelectorAll(".scroll-film"));
-  var toggle = section.querySelector(".reel-motion-toggle");
-  var motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  var dataSaver = navigator.connection && navigator.connection.saveData;
-  var stopped = motion.matches || !!dataSaver;
-  var visible = new Set();
-  var nearby = new Set();
-  var manuallyChanged = false;
-  function load(film) {
-    if (film.getAttribute("src")) return;
-    film.muted = true;
-    film.defaultMuted = true;
-    film.src = film.dataset.src;
-    film.preload = "auto";
-    film.load();
-  }
-  function update() {
-    films.forEach(function (film) {
-      if (!stopped && !document.hidden && nearby.has(film)) load(film);
-      if (!stopped && !document.hidden && visible.has(film)) {
-        load(film);
-        if (film.paused) {
-          var promise = film.play();
-          if (promise && promise.catch) promise.catch(function () {});
-        }
-      } else {
-        film.pause();
-      }
-    });
-    toggle.innerHTML = stopped ? '<span aria-hidden="true">▶</span> Resume motion' : '<span aria-hidden="true">Ⅱ</span> Pause motion';
-    toggle.setAttribute("aria-label", stopped ? "Resume portfolio motion" : "Pause portfolio motion");
-  }
-  toggle.hidden = false;
-  toggle.addEventListener("click", function () {
-    stopped = !stopped; manuallyChanged = true; update();
-  });
-  if ("IntersectionObserver" in window) {
-    var prefetch = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (entry.isIntersecting) nearby.add(entry.target);
-        else nearby.delete(entry.target);
-      });
-      update();
-    }, {rootMargin:"450px 0px", threshold:0});
-    var watch = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (entry.isIntersecting && entry.intersectionRatio >= .20) visible.add(entry.target);
-        else visible.delete(entry.target);
-      });
-      update();
-    },{threshold:[0,.20]});
-    films.forEach(function (film) { prefetch.observe(film); watch.observe(film); });
-  } else {
-    var inspect = function () {
-      films.forEach(function (film) {
-        var r = film.getBoundingClientRect();
-        if (r.top < innerHeight+450 && r.bottom > -450) nearby.add(film); else nearby.delete(film);
-        if (r.top < innerHeight && r.bottom > 0) visible.add(film); else visible.delete(film);
-      });
-      update();
-    };
-    window.addEventListener("scroll",inspect,{passive:true});
-    window.addEventListener("resize",inspect);
-    inspect();
-  }
-  document.addEventListener("visibilitychange",update);
-  if (motion.addEventListener) motion.addEventListener("change", function(e) { if(!manuallyChanged) { stopped=e.matches || !!dataSaver; update(); } });
-  update();
+  document.addEventListener("visibilitychange",()=>{activeFilm=null;updatePlayback()});
+  motion.addEventListener("change",()=>{paused=motion.matches||saveData;activeFilm=null;updatePlayback()});
+  updatePlayback();
 })();
