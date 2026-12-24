@@ -130,6 +130,30 @@
     motion.addEventListener("change",()=>{if(motion.matches){for(const item of $$(".partner-group:not([aria-hidden]) .client",reels))original.append(item);clients.replaceChildren(original)}});
   }
 
+  // A compact still-photo gallery: opacity-only dissolves, no pan or zoom.
+  const finale=$(".finale-gallery"), finalePhotos=finale?$$(".finale-photo",finale):[];
+  let finaleIndex=0, finaleVisible=false, finaleTimer=0;
+  function updateFinale(){
+    clearInterval(finaleTimer);finaleTimer=0;
+    if(!finaleVisible||motion.matches||document.hidden||finalePhotos.length<2)return;
+    finaleTimer=setInterval(()=>{
+      const next=(finaleIndex+1)%finalePhotos.length;
+      if(!finalePhotos[next].complete||!finalePhotos[next].naturalWidth)return;
+      finalePhotos[finaleIndex].classList.remove("is-active");
+      finalePhotos[finaleIndex].setAttribute("aria-hidden","true");
+      finalePhotos[next].classList.add("is-active");
+      finalePhotos[next].removeAttribute("aria-hidden");
+      finaleIndex=next;
+    },5500);
+  }
+  if(finale&&"IntersectionObserver" in window){
+    new IntersectionObserver(entries=>{
+      finaleVisible=entries[0].intersectionRatio>.2;updateFinale();
+    },{threshold:[0,.21]}).observe(finale);
+    motion.addEventListener("change",updateFinale);
+    document.addEventListener("visibilitychange",updateFinale);
+  }
+
   // Muted playback follows the viewport. A single film plays at a time to keep
   // scrolling smooth and to prevent competing motion. Posters remain on failure.
   const films=$$(".scroll-film"), ratios=new Map(), nearby=new Set(), failed=new Set();

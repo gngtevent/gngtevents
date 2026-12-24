@@ -402,3 +402,17 @@ h3{font-size:clamp(1.8rem,3vw,2.7rem);line-height:1.1;letter-spacing:-.025em}
   .cinema-ready .project-content h3{font-size:clamp(2.5rem,4.5vw,4.9rem);margin-bottom:10px}
   .cinema-ready .project-content p:last-child{font-size:.95rem}
 }
+
+/* Real events: a quieter, compact photographic gallery. */
+.photo-finale{width:min(780px,calc(100% - 9vw));margin:0 auto clamp(44px,7vw,92px);overflow:visible}
+.finale-gallery{position:relative;width:100%;aspect-ratio:16/9;max-height:46svh;overflow:hidden;background:#10100e;border:1px solid var(--line)}
+.finale-photo{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain;object-position:center;opacity:0;transform:none;transition:opacity 1.15s ease-in-out;filter:brightness(1.035) contrast(1.02) saturate(1.045);pointer-events:none}
+.finale-photo.is-active{opacity:1;z-index:1}
+.photo-finale-copy{padding:22px 0 0;background:transparent;align-items:center;gap:14px}
+.photo-finale-copy span{font-size:clamp(1.65rem,3.4vw,2.6rem);line-height:1.1}
+@media(max-width:780px){
+  .photo-finale{width:calc(100% - 40px);margin-bottom:45px}
+  .finale-gallery{max-height:38svh}
+  .photo-finale-copy{align-items:flex-start;gap:9px;padding-top:15px}
+}
+@media(prefers-reduced-motion:reduce){.finale-photo{transition:none}}
