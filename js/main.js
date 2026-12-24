@@ -7,30 +7,44 @@
   let geometry, frame=0, navOpen=false;
   const cinema=$(".cinema"), stage=$(".cinema-stage"), projects=$$(".project"), chapters=$$("[data-chapter]"), chapterNav=$(".chapter-nav");
   let currentChapter=-1;
-  const cinemaMedia=matchMedia("(min-width: 781px) and (min-height: 610px) and (prefers-reduced-motion: no-preference)");
-  function syncCinema(){
-    const enabled=cinemaMedia.matches&&projects.length>0;
-    document.documentElement.classList.toggle("cinema-ready",enabled);
-    chapterNav.hidden=!enabled;
-    currentChapter=-1;
-    if(!enabled){projects.forEach(p=>{p.removeAttribute("aria-hidden");p.classList.remove("is-current")});projects[0]?.classList.add("is-current")}
-    schedule();
+  const arrows=$$(".chapter-arrow",cinema);
+  let chapterTimer=0, cinemaVisible=false;
+  function showChapter(index){
+    if(!projects.length)return;
+    currentChapter=(index+projects.length)%projects.length;
+    projects.forEach((p,i)=>{
+      p.classList.toggle("is-current",i===currentChapter);
+      p.setAttribute("aria-hidden",String(i!==currentChapter));
+    });
+    chapters.forEach((b,i)=>{
+      if(i===currentChapter)b.setAttribute("aria-current","true");
+      else b.removeAttribute("aria-current");
+    });
   }
-  function renderCinema(){
-    if(!cinemaMedia.matches||!cinema)return;
-    const rect=cinema.getBoundingClientRect(), span=cinema.offsetHeight-stage.offsetHeight;
-    const t=Math.min(1,Math.max(0,(header.offsetHeight-rect.top)/Math.max(1,span)));
-    const index=Math.min(projects.length-1,Math.round(t*(projects.length-1)));
-    if(index===currentChapter)return;
-    currentChapter=index;
-    projects.forEach((p,i)=>{p.classList.toggle("is-current",i===index);p.setAttribute("aria-hidden",String(i!==index))});
-    chapters.forEach((b,i)=>{if(i===index)b.setAttribute("aria-current","true");else b.removeAttribute("aria-current")});
+  function restartChapterTimer(){
+    clearInterval(chapterTimer);
+    if(cinemaVisible&&!document.hidden&&!motion.matches&&projects.length>1){
+      chapterTimer=setInterval(()=>showChapter(currentChapter+1),3000);
+    }
   }
-  cinemaMedia.addEventListener("change",syncCinema);
-  chapters.forEach((b,i)=>b.addEventListener("click",()=>{
-    const start=cinema.getBoundingClientRect().top+scrollY-header.offsetHeight;
-    window.scrollTo({top:start+(cinema.offsetHeight-stage.offsetHeight)*i/(projects.length-1),behavior:"smooth"});
-  }));
+  if(cinema&&projects.length){
+    document.documentElement.classList.add("carousel-ready");
+    chapterNav.hidden=false;
+    arrows.forEach(arrow=>arrow.hidden=false);
+    showChapter(0);
+    chapters.forEach((b,i)=>b.addEventListener("click",()=>{showChapter(i);restartChapterTimer()}));
+    arrows.forEach(b=>b.addEventListener("click",()=>{
+      showChapter(currentChapter+(b.classList.contains("chapter-prev")?-1:1));restartChapterTimer();
+    }));
+    if("IntersectionObserver" in window){
+      new IntersectionObserver(entries=>{
+        cinemaVisible=entries[0].isIntersecting;
+        restartChapterTimer();
+      },{threshold:0}).observe(stage);
+    }else{cinemaVisible=true;restartChapterTimer()}
+    document.addEventListener("visibilitychange",restartChapterTimer);
+    motion.addEventListener("change",restartChapterTimer);
+  }
   function measureBrand(){
     const from=heroLogo.getBoundingClientRect(), to=brand.getBoundingClientRect();
     if(!from.width||!to.width)return;
@@ -43,7 +57,6 @@
     frame=0;
     const y=Math.max(0,scrollY);
     header.classList.toggle("is-scrolled",y>12);
-    renderCinema();
     if(geometry){
       const g=geometry;
       let p=navOpen?1:Math.min(1,y/g.distance);
@@ -88,19 +101,11 @@
   addEventListener("resize",()=>requestAnimationFrame(measureBrand),{passive:true});
   addEventListener("pageshow",measureBrand);
   if(document.fonts?.ready)document.fonts.ready.then(measureBrand);
-  syncCinema();
   measureBrand();
 
   // Progressive enhancement: content remains visible without JavaScript, and
   // visitors requesting reduced motion see the complete layout immediately.
   const reveals=$$(".reveal");
-  if(!motion.matches&&"IntersectionObserver" in window){
-    const mobileProjectObserver=new IntersectionObserver(entries=>{
-      for(const e of entries)if(e.isIntersecting){e.target.classList.add("project-seen");mobileProjectObserver.unobserve(e.target)}
-    },{threshold:.08});
-    for(const p of projects)mobileProjectObserver.observe(p);
-    document.documentElement.classList.add("project-motion");
-  }
   for(const grid of $$(".services-grid,.insights-grid")){
     [...grid.children].forEach((node,index)=>node.style.setProperty("--delay",Math.min(index%3,2)*85+"ms"));
   }
