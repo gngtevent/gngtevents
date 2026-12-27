@@ -1,3 +1,81 @@
+/* GNGT: independent portfolio media controller. */
+(function(){
+  "use strict";
+  var motion=window.matchMedia("(prefers-reduced-motion: reduce)");
+  var mobile=window.matchMedia("(max-width:780px)"),touch=window.matchMedia("(pointer: coarse)");
+  function isMobile(){return mobile.matches||touch.matches}
+  function enabled(){return isMobile()||!motion.matches}
+  function isVisible(node){
+    var r=node.getBoundingClientRect(),vh=window.innerHeight||document.documentElement.clientHeight;
+    return r.bottom>0&&r.top<vh&&r.height>0;
+  }
+  var photos=Array.prototype.slice.call(document.querySelectorAll(".finale-photo"));
+  var gallery=document.querySelector(".finale-gallery"),photoIndex=0,photoTimer=0;
+  function ready(p){return p&&p.complete&&p.naturalWidth>0}
+  function showPhoto(i){
+    if(!ready(photos[i]))return;
+    photos.forEach(function(p,n){
+      if(n===i){p.classList.add("is-active");p.removeAttribute("aria-hidden")}
+      else{p.classList.remove("is-active");p.setAttribute("aria-hidden","true")}
+    });
+    photoIndex=i;
+  }
+  function recoverPhoto(){
+    if(!ready(photos[photoIndex]))for(var i=0;i<photos.length;i++)if(ready(photos[i])){showPhoto(i);break}
+  }
+  function rotate(){
+    if(document.hidden||!enabled()||!gallery||(!isMobile()&&!isVisible(gallery)))return;
+    for(var n=1;n<photos.length;n++){var next=(photoIndex+n)%photos.length;if(ready(photos[next])){showPhoto(next);break}}
+  }
+  photos.forEach(function(p){p.addEventListener("load",recoverPhoto);p.addEventListener("error",recoverPhoto)});
+  recoverPhoto();if(photos.length>1)photoTimer=setInterval(rotate,5500);
+
+  var film=document.querySelector(".scroll-film");
+  if(!film)return;
+  var windowEl=film.parentElement, pending=false,lastAttempt=0, failed=false, fallbackTimer=0,lastTime=0;
+  film.muted=true;film.defaultMuted=true;film.playsInline=true;
+  film.setAttribute("playsinline","");film.setAttribute("webkit-playsinline","");
+  function setFallback(on){
+    if(on)windowEl.classList.add("film-unavailable");else windowEl.classList.remove("film-unavailable");
+  }
+  function clearFallbackTimer(){clearTimeout(fallbackTimer);fallbackTimer=0}
+  function startFallbackTimer(){
+    if(fallbackTimer)return;
+    fallbackTimer=setTimeout(function(){fallbackTimer=0;if(isVisible(film)&&enabled()&&(film.paused||film.currentTime===lastTime))setFallback(true)},3000);
+  }
+  function attempt(force){
+    if(document.hidden||!enabled()){film.pause();clearFallbackTimer();setFallback(false);return}
+    if(!isVisible(film)){clearFallbackTimer();if(!isMobile())film.pause();return}
+    if(failed){setFallback(true);return}
+    if(!film.paused){if(film.currentTime!==lastTime){clearFallbackTimer();setFallback(false)}lastTime=film.currentTime;startFallbackTimer();return}
+    if(!force&&(pending||Date.now()-lastAttempt<1500))return;
+    film.muted=true;film.setAttribute("autoplay","");lastAttempt=Date.now();pending=true;
+    startFallbackTimer();
+    try{
+      var request=film.play();
+      if(request&&typeof request.then==="function")request.then(function(){pending=false},function(){pending=false;if(isVisible(film))setFallback(true)});
+      else pending=false;
+    }catch(e){pending=false;setFallback(true)}
+  }
+  film.addEventListener("playing",function(){pending=false;clearFallbackTimer();setFallback(false)});
+  film.addEventListener("timeupdate",function(){if(film.currentTime!==lastTime){lastTime=film.currentTime;clearFallbackTimer();setFallback(false)}});
+  film.addEventListener("error",function(){failed=true;pending=false;setFallback(true)});
+  film.addEventListener("canplay",function(){attempt(false)});
+  // Safari may require a real touch before allowing muted playback in Low Power Mode.
+  function gesture(){attempt(true)}
+  ["touchend","pointerup","click","keydown"].forEach(function(name){document.addEventListener(name,gesture,{passive:true})});
+  var queued=false;
+  function check(){queued=false;attempt(false)}
+  function schedule(){if(!queued){queued=true;requestAnimationFrame(check)}}
+  ["scroll","resize","orientationchange","pageshow","load"].forEach(function(name){window.addEventListener(name,schedule,{passive:true})});
+  function changed(){pending=false;lastAttempt=0;attempt(true)}
+  document.addEventListener("visibilitychange",changed);
+  [motion,mobile,touch].forEach(function(q){if(typeof q.addEventListener==="function")q.addEventListener("change",changed);else if(typeof q.addListener==="function")q.addListener(changed)});
+  window.addEventListener("online",function(){if(failed){failed=false;film.load()}changed()});
+  // Timed check also covers browser address-bar resize, load races and stalled autoplay.
+  setInterval(function(){attempt(false)},1250);
+  attempt(false);
+})();
 (() => {
   "use strict";
   const $ = (s,root=document) => root.querySelector(s);
@@ -14,6 +92,8 @@
   function visibleRatio(node){const r=node.getBoundingClientRect();return r.height?Math.max(0,Math.min(r.bottom,innerHeight)-Math.max(0,r.top))/r.height:0}
   const header=$(".site-header"), brand=$(".brand"), dockLogo=$(".brand img"), heroLogo=$(".hero-mark"), nav=$("#site-nav"), toggle=$(".nav-toggle"), progress=$(".scroll-progress");
   const motion=matchMedia("(prefers-reduced-motion: reduce)"), mobile=matchMedia("(max-width:780px)");
+  const touch=matchMedia("(pointer: coarse)");
+  const rotating=()=>mobile.matches||touch.matches||!motion.matches;
   let geometry, frame=0, navOpen=false;
   const cinema=$(".cinema"), stage=$(".cinema-stage"), projects=$$(".project"), chapters=$$("[data-chapter]"), chapterNav=$(".chapter-nav");
   let currentChapter=-1;
@@ -33,7 +113,7 @@
   }
   function restartChapterTimer(){
     clearInterval(chapterTimer);
-    if(cinemaVisible&&!document.hidden&&!motion.matches&&projects.length>1){
+    if((cinemaVisible||mobile.matches||touch.matches)&&!document.hidden&&rotating()&&projects.length>1){
       chapterTimer=setInterval(()=>showChapter(currentChapter+1),3000);
     }
   }
@@ -46,9 +126,11 @@
     arrows.forEach(b=>b.addEventListener("click",()=>{
       showChapter(currentChapter+(b.classList.contains("chapter-prev")?-1:1));restartChapterTimer();
     }));
-    watchViewport(()=>{const visible=visibleRatio(stage)>0;if(visible!==cinemaVisible){cinemaVisible=visible;restartChapterTimer()}});
+    watchViewport(()=>{const visible=visibleRatio(stage)>0;if(visible!==cinemaVisible){cinemaVisible=visible;if(!mobile.matches&&!touch.matches)restartChapterTimer()}});
     document.addEventListener("visibilitychange",restartChapterTimer);
     onMediaChange(motion,restartChapterTimer);
+    onMediaChange(mobile,restartChapterTimer);onMediaChange(touch,restartChapterTimer);
+    restartChapterTimer();
   }
   function measureBrand(){
     const from=heroLogo.getBoundingClientRect(), to=brand.getBoundingClientRect();
@@ -129,106 +211,4 @@
     onMediaChange(motion,()=>{if(motion.matches){document.documentElement.classList.remove("motion-ready");reveals.forEach(n=>n.classList.add("is-in"));pending=[]}});
   }else reveals.forEach(n=>n.classList.add("is-in"));
 
-  const clients=$(".clients"),original=$(".client-list",clients);
-  if(original&&!motion.matches){
-    const logos=Array.from(original.children),reels=document.createElement("div");
-    reels.className="partner-reels";reels.setAttribute("aria-label","Our partner brands");
-    [logos.slice(0,12),logos.slice(12)].forEach((group,index)=>{
-      const row=document.createElement("div"),track=document.createElement("div"),list=document.createElement("ul");
-      row.className="partner-row partner-row-"+(index+1);track.className="partner-track";list.className="partner-group";
-      group.forEach(logo=>{const img=$("img",logo);if(img)img.loading="eager";list.appendChild(logo)});
-      const clone=list.cloneNode(true);clone.setAttribute("aria-hidden","true");track.appendChild(list);track.appendChild(clone);row.appendChild(track);reels.appendChild(row);
-    });
-    replaceContent(clients,reels);
-    let reelsVisible=null;
-    watchViewport(()=>{const visible=visibleRatio(reels)>0;if(visible!==reelsVisible){reelsVisible=visible;$$(".partner-track",reels).forEach(t=>t.style.animationPlayState=visible?"running":"paused")}});
-    onMediaChange(motion,()=>{if(motion.matches){for(const item of $$(".partner-group:not([aria-hidden]) .client",reels))original.appendChild(item);replaceContent(clients,original)}});
-  }
-
-  // Compact still-photo gallery: only show decoded, available images.
-  const finale=$(".finale-gallery"), finalePhotos=finale?$$(".finale-photo",finale):[];
-  let finaleIndex=0, finaleVisible=false, finaleTimer=0;
-  const readyPhoto=i=>finalePhotos[i]&&finalePhotos[i].complete&&finalePhotos[i].naturalWidth>0;
-  function showFinale(index){
-    if(!readyPhoto(index))return;
-    finalePhotos.forEach((photo,i)=>{
-      photo.classList.toggle("is-active",i===index);
-      if(i===index)photo.removeAttribute("aria-hidden");
-      else photo.setAttribute("aria-hidden","true");
-    });
-    finaleIndex=index;
-  }
-  function recoverFinale(){
-    if(!readyPhoto(finaleIndex)){
-      const first=finalePhotos.findIndex((_,i)=>readyPhoto(i));
-      if(first>=0)showFinale(first);
-    }
-  }
-  function updateFinale(){
-    clearInterval(finaleTimer);finaleTimer=0;
-    recoverFinale();
-    if(!finaleVisible||motion.matches||document.hidden||finalePhotos.length<2)return;
-    finaleTimer=setInterval(()=>{
-      for(let offset=1;offset<finalePhotos.length;offset++){
-        const next=(finaleIndex+offset)%finalePhotos.length;
-        if(readyPhoto(next)){showFinale(next);break}
-      }
-    },5500);
-  }
-  if(finale){
-    for(const photo of finalePhotos){
-      photo.addEventListener("load",recoverFinale);
-      photo.addEventListener("error",recoverFinale);
-    }
-    recoverFinale();
-    watchViewport(()=>{const visible=visibleRatio(finale)>=.2;if(visible!==finaleVisible){finaleVisible=visible;updateFinale()}});
-    onMediaChange(motion,updateFinale);
-    document.addEventListener("visibilitychange",updateFinale);
-  }
-
-  // Muted playback follows the viewport. A single film plays at a time to keep
-  // scrolling smooth and to prevent competing motion. Posters remain on failure.
-  const films=$$(".scroll-film"), ratios=new Map(), nearby=new Set(), failed=new Set();
-  const saveData=!!(navigator.connection&&navigator.connection.saveData);
-  let paused=motion.matches||saveData, activeFilm=null, lastAttempt=0, playbackPending=false;
-  function load(f){
-    if(f.getAttribute("src")||failed.has(f))return;
-    f.muted=true;f.defaultMuted=true;f.playsInline=true;f.setAttribute("playsinline","");f.setAttribute("webkit-playsinline","");f.src=f.dataset.src;f.preload="auto";f.load();
-  }
-  function updatePlayback(){
-    const chosen=films.filter(f=>!failed.has(f)&&(ratios.get(f)||0)>.14).sort((a,b)=>ratios.get(b)-ratios.get(a))[0];
-    const next=paused||document.hidden?null:chosen;
-    for(const f of films){
-      if(f!==next)f.removeAttribute("autoplay");
-      if(!paused&&!document.hidden&&nearby.has(f))load(f);
-      if(f!==next)f.pause();
-    }
-    if(next){
-      next.setAttribute("autoplay","");
-      load(next);
-      if(next!==activeFilm){playbackPending=false;lastAttempt=0}
-      if(next.paused&&!playbackPending&&Date.now()-lastAttempt>1200){
-        lastAttempt=Date.now();playbackPending=true;
-        try{const attempt=next.play();if(attempt&&typeof attempt.then==="function")attempt.then(()=>{playbackPending=false},()=>{playbackPending=false});else playbackPending=false}catch(e){playbackPending=false}
-      }
-    }
-    activeFilm=next||null;
-  }
-  for(const f of films){
-    f.addEventListener("error",()=>{if(!failed.has(f)){failed.add(f);f.removeAttribute("src");f.load();updatePlayback()}});
-    f.addEventListener("playing",()=>f.classList.add("is-playing"));
-  }
-  function inspectFilms(){
-    for(const f of films){const r=f.getBoundingClientRect();ratios.set(f,visibleRatio(f));if(r.top<innerHeight+500&&r.bottom>-500)nearby.add(f);else nearby.delete(f)}
-    updatePlayback();
-  }
-  watchViewport(inspectFilms);
-  // A browser may initially reject autoplay (e.g. power-saving mode). Retry
-  // after a natural interaction, without interrupting scrolling or showing controls.
-  function retryFilms(){lastAttempt=0;playbackPending=false;inspectFilms()}
-  ["touchend","pointerup","click","keydown"].forEach(event=>document.addEventListener(event,retryFilms,{passive:true}));
-  window.addEventListener("online",()=>{failed.clear();retryFilms()});
-  document.addEventListener("visibilitychange",()=>{activeFilm=null;retryFilms()});
-  onMediaChange(motion,()=>{paused=motion.matches||saveData;activeFilm=null;retryFilms()});
-  updatePlayback();
 })();
