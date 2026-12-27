@@ -510,3 +510,32 @@ h3{font-size:clamp(1.8rem,3vw,2.7rem);line-height:1.1;letter-spacing:-.025em}
 
 /* Older mobile engines without native aspect-ratio. */
 @supports not (aspect-ratio:16/9){.finale-gallery{height:56.25vw;max-height:46vh}@media(max-width:780px){.finale-gallery{max-height:38vh}}}
+
+/* Native partner rails: no JS, viewport observer or playback state dependency. */
+.partner-row{min-width:0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.partner-track{width:max-content;width:-webkit-max-content;width:max-content;flex-wrap:nowrap;will-change:transform;animation-play-state:running}
+.partner-group{flex:0 0 auto}
+@keyframes partner-scroll{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
+@media(max-width:780px),(pointer:coarse){
+  .partner-row .partner-track{animation:partner-scroll 42s linear infinite!important;animation-play-state:running!important;animation-duration:42s!important;animation-iteration-count:infinite!important}
+  .partner-row-2 .partner-track{animation-duration:46s!important;animation-delay:-14s!important}
+}
+@media(min-width:781px) and (pointer:fine) and (prefers-reduced-motion:reduce){
+  .partner-track{animation:none;transform:none;width:100%}
+  .partner-group{flex:1;flex-wrap:wrap;justify-content:center}
+  .partner-group[aria-hidden="true"]{display:none}
+}
+.film-fallback{display:none;position:absolute;inset:0;pointer-events:none;background:#090909}
+.film-unavailable .film-fallback{display:block}
+.film-fallback img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;animation:film-stills 15s linear infinite}
+.film-fallback img:nth-child(2){animation-delay:5s}
+.film-fallback img:nth-child(3){animation-delay:10s}
+@keyframes film-stills{0%,29%{opacity:1}33%,100%{opacity:0}}
+@media(max-width:780px),(pointer:coarse){
+  .film-fallback img{animation-duration:15s!important;animation-iteration-count:infinite!important}
+}
+@media(prefers-reduced-motion:reduce){
+  .film-fallback img{animation-timing-function:steps(1,end)}
+}
+
+@supports not (aspect-ratio:9/16){@media(max-width:780px){.moments .reel-window{height:calc((100vw - 40px)*1.7778);max-height:729px}}}
