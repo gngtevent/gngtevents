@@ -495,3 +495,15 @@ h3{font-size:clamp(1.8rem,3vw,2.7rem);line-height:1.1;letter-spacing:-.025em}
   .moments .reel-card{grid-column:1;grid-row:3;width:min(100%,410px);justify-self:center}
   .moments .reel-window{height:auto}
 }
+
+/* Mobile-only direct contact shortcut, always visible beside Menu. */
+.mobile-whatsapp{display:none}
+@media(max-width:780px){
+  .site-header>.mobile-whatsapp{display:inline-flex;align-items:center;justify-content:center;flex:0 0 44px;width:44px;height:44px;margin-left:auto;margin-right:12px;border-radius:50%;background:var(--gold-bright);color:#090909;box-shadow:0 3px 16px #0006;line-height:1;transition:background .2s ease,transform .2s ease}
+  .mobile-whatsapp svg{width:27px;height:27px;fill:currentColor;display:block}
+  .mobile-whatsapp:hover,.mobile-whatsapp:focus-visible{background:#f5e5be}
+  .mobile-whatsapp:active{transform:scale(.96)}
+  .mobile-whatsapp:focus-visible{outline:2px solid #fff;outline-offset:3px}
+  .site-nav .nav-whatsapp{display:none}
+  .site-header .nav-toggle{flex:none;min-height:44px}
+}
